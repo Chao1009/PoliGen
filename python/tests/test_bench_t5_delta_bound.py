@@ -497,9 +497,9 @@ def test_helicity_positivity_subrow(rep):
     p = _sub(rep, "helicity_positivity[shipped kernel]")
     assert p["status"] == "pass" and p["in_verdict"] is True
     assert (p["n_points"], p["n_rates"]) == (567, 1701)
-    assert p["w_min"] == pytest.approx(0.9078057355, rel=1e-9)  # D7 (toy 0.9493997990); A1 (2026-11-03): b1 x1.06576 (0.9134944997)
-    assert p["a_t_min"] == pytest.approx(-0.1843884338, rel=1e-8)  # D7 (toy -0.1012003069); A1 (2026-11-03) (-0.1730109054)
-    assert p["a_t_max"] == pytest.approx(0.09219426454, rel=1e-8)  # D7 (toy 0.05060020096); A1 (2026-11-03) (0.08650550033)
+    assert p["w_min"] == pytest.approx(0.9521144328, rel=1e-9)  # K1 (d) note (2026-11-19): the helper's b1 is now the run's (b1/F1 at 2.5 GeV2), was 0.9078057355; D7 (toy 0.9493997990); A1 (2026-11-03): b1 x1.06576 (0.9134944997)
+    assert p["a_t_min"] == pytest.approx(-0.09577103909, rel=1e-8)  # K1 (d) note (2026-11-19): was -0.1843884338; D7 (toy -0.1012003069); A1 (2026-11-03) (-0.1730109054)
+    assert p["a_t_max"] == pytest.approx(0.04788556716, rel=1e-8)  # K1 (d) note (2026-11-19): was 0.09219426454; D7 (toy 0.05060020096); A1 (2026-11-03) (0.08650550033)
     assert p["w_min_at"] == "x=0.9 Q2=10 y=0.95 theta_S=90 phi'=90 m=+0"  # D7 (toy: Q2=2)
     assert -2.0 <= p["a_t_min"] <= p["a_t_max"] <= 1.0
 

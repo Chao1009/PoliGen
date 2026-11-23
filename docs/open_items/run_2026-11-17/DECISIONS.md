@@ -249,3 +249,64 @@ beside it, not in the verdict: the frozen table on the same cells (the
 three ⁶Li cells of run 2026-11-10), where the deuteron's confinement still
 binds and on what share of the rate, and the price of the reference scale.
 One figure: b₁/F₁ against Q² at high x, frozen and K1, with the bound.*
+
+**K1 (c) note (2026-11-23) — two clauses of the note of 2026-11-19 cannot
+both hold; the zero rule stands, the sentence about Q₀² is corrected.** *The
+supervisor's ruling, on phase P2's stop (`phase_P2_after_k1.md` §1 "A1" and
+§5 item 1). The note of 2026-11-19 gave a rule — the embedded deuteron's
+column is zero where F₁ᵈ(z, Q₀²) ≤ 0, as (g) — and a statement, "at
+Q² = Q₀² every number is the frozen one". P2 found before its first edit
+there that the two contradict each other: the digitized CDKS column has
+support up to z = 1.59 (the deuteron's Fermi motion), while the
+convolution's own F₁ᵈ — CDKS Eq. (22) on the free-nucleon F₂, with no
+smearing — is exactly zero for z ≥ 1 at every Q². On 1 ≤ z ≤ 1.59 the rule
+therefore removes strength the frozen column has, at Q₀² as well. P2 stopped,
+as its brief told it to, changed nothing, and measured both readings on the
+unchanged library.*
+
+*The ruling: **the rule stands as written; the statement was wrong and is
+corrected.** With the option on, the embedded column is zero on z ≥ 1 at
+every Q². At Q² = Q₀² the numbers are then the frozen ones where the fold
+does not reach z ≥ 1, and smaller by that strip's share where it does —
+P2's measurement on the default object, Q² = 2.5 GeV²: below 1e−6 of the
+total b₁ for x ≤ 0.7, 3e−4 at x = 0.8, 5.1e−3 at 0.871, 1.4e−2 at 0.9,
+5.4e−2 at 0.955. The other half of the sentence holds under either reading:
+the published band tables and the reference gates are class-level objects
+(the option off) and do not move.*
+
+*Why this reading, and not the other one P2 measured (the frozen column kept
+where F₁ᵈ(z, Q₀²) ≤ 0, which keeps Q₀² exact):*
+
+1. *It is what (g) and the note wrote as the rule, before any number was
+   taken; the sentence it contradicts was a claimed consequence of the rule,
+   not a second rule, and it was a mistake of the supervisor's.*
+2. *Where the object's own F₁ᵈ is zero, the positivity domain leaves
+   b₁ᵈ = 0 as its only point, at every Q² — (g)'s own argument.*
+3. *The other reading leaves one strip of the column standing still while
+   the rest scales, which is the thing K1 removes — and on the cells where
+   it weighs most. In the three default windows of both ions every cell at
+   x ≥ 0.8 (the rows x = 0.871 and 0.955) has Q² ≥ 52.4 GeV² and
+   W² ≥ 8.6 GeV² (measured 2026-11-23 on the samplers' own cells), where
+   P2 finds the other reading up to a factor 2 above this one (x = 0.955,
+   Q² = 100 – 1000 GeV²); the place where this reading departs from the
+   frozen column, Q² = 2.5 GeV² at x ≥ 0.8, is W² ≤ 1.5 GeV², which no
+   deep-inelastic window reaches. A deuteron F₁ with Fermi motion, which
+   this object does not have, would carry the factor across z = 1, where
+   it is already small at large Q² (0.078 at x = 0.955 on the kernel,
+   P1's M2) — the supervisor's expectation, not computed.*
+
+***Declared after P2's table of both readings was seen.*** *Reasons 1 and 2
+do not depend on the values; reason 3 uses them.*
+
+*What it costs, stated plainly: with the option on this backend no longer
+reproduces its own frozen numbers at Q² = 2.5 GeV² above x ≈ 0.8 (−0.5 % at
+x = 0.871, −5.4 % at 0.955), and the strength the column has above z = 1 —
+which the design of the convolution kept on purpose — is dropped on the run
+surface. `--b1-ref-q2 0` restores both. The remedy that keeps both, a
+deuteron F₁ with Fermi motion inside the convolution, is a new model input
+and not this run's; it is listed for the author with the ruling.*
+
+*Implementation: phase P3, with the mechanics of the note of 2026-11-19
+otherwise unchanged (an option of the object, default 0; the run surface
+hands `--b1-ref-q2` to it; the kernel-level factor not applied as well; the
+same quadrature grid, the factor under the integrand).*

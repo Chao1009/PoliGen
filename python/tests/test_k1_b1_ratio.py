@@ -51,7 +51,7 @@ def test_the_constant_and_the_default():
     assert _l.B1_REFERENCE_Q2 == 2.5
     assert lg.make_config().b1_reference_q2 == 2.5
     assert _l.InclusiveKernel.Options().b1_reference_q2 == 0.0          # class level: frozen
-    assert lg.shipped_inclusive_kernel(_l.li6()).b1_reference_q2 == 0.0  # the factory: frozen unless asked
+    assert lg.shipped_inclusive_kernel(_l.li6()).b1_reference_q2 == 2.5; assert lg.shipped_inclusive_kernel(_l.li7()).b1_reference_q2 == 0.0; assert _l.default_inclusive_kernel(_l.li6()).b1_reference_q2 == 0.0  # K1 (d) note (2026-11-19): the helper follows the run surface (was 0.0, the frozen table); 0 off spin 1; the class-level factory keeps 0
 
 
 @pytest.mark.parametrize("isotope", ["6Li", "d"])
@@ -83,7 +83,7 @@ def test_zero_is_the_frozen_table_bit_for_bit(isotope):
     assert c0["meta"]["b1_reference_q2"] == 0.0
     assert "--b1-ref-q2 0, the frozen table" in c0["meta"]["rank2_input"]
     cfg = lg.make_config(events=N, seed=3, isotope=isotope)
-    cfg.kernel = lg.shipped_inclusive_kernel(lg.ion_by_name(cfg.isotope))
+    cfg.kernel = lg.shipped_inclusive_kernel(lg.ion_by_name(cfg.isotope), b1_reference_q2=0.0)  # K1 (d) note (2026-11-19): the frozen kernel, passed explicitly (the helper's default is now 2.5)
     pk = _l.Pipeline(cfg, TT)
     ck = pk.generate(0, False, 1)
     arr = [k for k, v in c0.items() if isinstance(v, np.ndarray)]

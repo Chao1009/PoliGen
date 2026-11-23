@@ -232,7 +232,7 @@ for this file.
   2/6 (an inert α, a modelling assumption); the ±100 % band from Q(⁶Li) vs
   Q_d; F₁ from CT18NLO since D7 (`ToyF2` before) and `r_sigma_lt`; the RC band (row 17).
 - **Validated today.** `t2_hermes_b1_table2` FAIL — Miller ×0.5 at χ²/6 =
-  5.26 is the closest, the convolution camp indistinguishable from b₁ = 0,
+  5.26 is the closest (K1 (2026-11-17), `../open_items/run_2026-11-17/phase_P1_b1_ratio.md` M8: the run's Miller ×0.5 read as b₁/F₁ at 2.5 GeV² is at 6.24, Miller ×1 at 5.30 now the closest; 5.26 is the frozen table's), the convolution camp indistinguishable from b₁ = 0,
   and the data do not decide row 2 (Δχ² = +0.035); the T1 rows FAIL for
   every backend on absolute F₂ᵈ (phase 0: toy 1.060, MSTW 1.025, CT18NLO-LO
   1.086 model/data) while the ratio passes (MSTW p = 0.044, CT18NLO 0.090).
@@ -240,7 +240,7 @@ for this file.
   A > 2); any anchor on the transfer; a measured R.
 - **Development order.** (1) the default-input price table for A_zz
   (phase A here) — done: ×1.2524 (CT18NLO) / ×1.2604 (MSTW), ×0.9555 under
-  `--r-source r1998` on the `li6-convolution` path
+  `--r-source r1998` on the `li6-convolution` path (K1 (2026-11-17), `../open_items/run_2026-11-17/phase_P1_b1_ratio.md` §1, the re-taken pins of `python/tests/test_price_defaults.py` on `validation/price_defaults.py`'s table: the run-level A_zz on the shipped default −6.599826e−4 → −6.630289e−4, the toy pair −5.534748e−4 → −5.581584e−4, A_zz(mstw)/A_zz(ct18nlo) 1.0570277 → 1.0630107, toy/ct18nlo 0.8386202 → 0.8418312)
   (`../open_items/run_2026-10-26/phase_A_baseline.md` §4); (2) row 2 by a theory input, since HERMES cannot decide
   it; (3) the opt-in `li6-convolution` with `--b1-unpol mstw` as the quotable
   configuration, as the lift already requires.

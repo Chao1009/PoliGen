@@ -902,7 +902,7 @@ def _cluster_wave_on_tagged_only(cfg, cluster_wave):
         % (name, _lipolgen.pipeline_channel_name(cfg.channel)))
 
 
-def shipped_inclusive_kernel(ion, b1_transfer=None, b1_reference_q2=0.0):  # K1 (2026-11-17): b1_reference_q2
+def shipped_inclusive_kernel(ion, b1_transfer=None, b1_reference_q2=None):  # K1 (2026-11-17): b1_reference_q2; K1 (d) note (2026-11-19): None = the run surface's reading
     """D7 (2026-10-27): the INCLUSIVE kernel a default run builds for `ion`.
 
     `default_inclusive_kernel(ion)` -- one argument -- is the CLASS-LEVEL TOY
@@ -916,10 +916,10 @@ def shipped_inclusive_kernel(ion, b1_transfer=None, b1_reference_q2=0.0):  # K1 
 
     A1 (2026-11-03): `b1_transfer` (None = LI6_B1_RANK2_TRANSFER = 0.982576)
     is the 6Li rank-2 transfer; LI6_B1_RANK2_TRANSFER_HULTHEN is the pre-A1 0.921947.  J1 (2026-11-10): the deuteron's slot is MillerB1 itself and reads no transfer, so a moved value on deuteron() RAISES.
-    The vector factors are the ION's: li6_ion(...) / deuteron_ion(...).  K1 (2026-11-17): `b1_reference_q2` (default 0 = the frozen table, the class level, as every factory) is the kernel option; a default RUN reads its digitized b1 as b1/F1 at B1_REFERENCE_Q2 = 2.5 GeV2, so the Pipeline's own kernel is this with b1_reference_q2=B1_REFERENCE_Q2 (with 0, b1 / b2 differ from the run's away from Q2 = 2.5)."""
+    The vector factors are the ION's: li6_ion(...) / deuteron_ion(...).  K1 (2026-11-17): `b1_reference_q2` (default 0 = the frozen table, the class level, as every factory) is the kernel option; a default RUN reads its digitized b1 as b1/F1 at B1_REFERENCE_Q2 = 2.5 GeV2, so the Pipeline's own kernel is this with b1_reference_q2=B1_REFERENCE_Q2 (with 0, b1 / b2 differ from the run's away from Q2 = 2.5).  K1 (d) note (2026-11-19): the default None now follows the run surface -- B1_REFERENCE_Q2 on an ion whose rank-2 slot is a digitized table (spin 1: 6Li, d), 0 elsewhere (7Li: the kernel refuses a positive value off spin 1); an explicit value is passed as given (0 = the frozen table).  `default_inclusive_kernel` keeps 0 (the class level)."""
     return _lipolgen.default_inclusive_kernel(
         ion,
         unpol_sf=_lipolgen.make_lhapdf_unpol_sf(_lipolgen.UNPOL_SF_DEFAULT),
         pol_sf=_lipolgen.make_lhapdf_pol_sf(_lipolgen.POL_SF_DEFAULT),
         b1_transfer=(_lipolgen.LI6_B1_RANK2_TRANSFER if b1_transfer is None
-                     else b1_transfer), b1_reference_q2=float(b1_reference_q2))
+                     else b1_transfer), b1_reference_q2=((_lipolgen.B1_REFERENCE_Q2 if abs(ion.spin - 1.0) < 1e-9 else 0.0) if b1_reference_q2 is None else float(b1_reference_q2)))  # K1 (d) note (2026-11-19): spin 1 = kernel_fills_rank2

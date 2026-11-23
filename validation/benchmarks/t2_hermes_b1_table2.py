@@ -244,8 +244,8 @@ def measure():
     models, blocked, f2, f2_name = build_models()
     miller_undo = 1.0 / _l.B1_MILLER_TABLE_TO_PER_NUCLEON
     import lipolgen as lg  # noqa: WPS433
-    shipped = lg.shipped_inclusive_kernel(lg.deuteron())   # A5: the shipped F2^d and R
-    run_k = lg.shipped_inclusive_kernel(lg.deuteron(), b1_reference_q2=_l.B1_REFERENCE_Q2)  # K1 (2026-11-17): the run surface's b1
+    shipped = lg.shipped_inclusive_kernel(lg.deuteron())   # A5: the shipped F2^d and R; K1 (d) note (2026-11-19): the helper's default is now the run surface's b1/F1 at B1_REFERENCE_Q2, so this IS the run's kernel
+    run_k = shipped  # K1 (2026-11-17): the run surface's b1; K1 (d) note (2026-11-19): one kernel (was a second helper call with b1_reference_q2=B1_REFERENCE_Q2; its F2 / F1 never read b1, so no number moves)
     # J4 (2026-11-10): the shipped grid's own Q2 floor, from the one shared object the kernel holds
     q2_floor = _l.make_lhapdf_unpol_sf(_l.UNPOL_SF_DEFAULT).q2_min
     per_bin = []
@@ -445,8 +445,8 @@ def frozen_subrow(per_bin, name=HEADLINE):
 #: the figure's palette slot, marker and legend name of each configuration
 #: (the null baseline b1 = 0 is drawn as the zero line, not as a series)
 PLOT_SLOTS = {
-    "miller_shipped": ("default", "D", "Miller x 0.5 (shipped; b1/F1 at 2.5 GeV2, K1)"),
-    "miller_x1": ("alt3", "o", "Miller x 1 (row 2's option)"),
+    "miller_shipped": ("default", "D", "Miller x0.5, shipped (K1)"),  # K4 note (2026-11-19): shorter, so the legend fits (was "Miller x 0.5 (shipped; b1/F1 at 2.5 GeV2, K1)")
+    "miller_x1": ("alt3", "o", "Miller x1 (row 2's option)"),
     "cdks_conv_mstw": ("mstw", "s", "CDKS conv., MSTW (A = 2 gate)"),
     "cdks_conv_default": ("alt", "^", "CDKS conv., ToyF2"),
     "cdks_digitized": ("alt2", "v", "CDKS Fig. 4, digitized"),
@@ -468,7 +468,7 @@ def plot(report, out_dir=None):
     fig, (ax, axp) = new_figure(two_panel=True)
     axp.axhspan(-1.0, 1.0, color=BAND, alpha=0.8, linewidth=0, zorder=1)
     ax.axhline(0.0, color=MUTED, linewidth=1.0, linestyle="--", zorder=2,
-               label="b1 = 0 (null baseline): %.2f/%d"
+               label="b1 = 0 (null): %.2f/%d"
                % (configs["null_b1_zero"]["chi2_b1"], configs["null_b1_zero"]["ndf"]))
     ax.errorbar(xs, [p["x"] * p["data"]["b1"] for p in bins],
                 yerr=[p["x"] * p["data"]["b1_err"] for p in bins],
@@ -477,7 +477,7 @@ def plot(report, out_dir=None):
     if lo_q2:
         ax.plot([p["x"] for p in lo_q2], [p["x"] * p["data"]["b1"] for p in lo_q2], "s",
                 markersize=11, markerfacecolor="none", markeredgecolor=MUTED, zorder=6,
-                label="<Q2> below the shipped grid's floor %.3g GeV2 (F2 frozen, D7; J4)"
+                label="<Q2> < grid floor %.3g GeV2 (F2 frozen; J4)"
                 % lo_q2[0]["q2_grid_floor"])
     for k, (n, (slot, mk, label)) in enumerate(PLOT_SLOTS.items()):
         c = configs[n]
@@ -485,7 +485,7 @@ def plot(report, out_dir=None):
             continue
         dodge = 10 ** (0.03 * (k - 2))        # side by side at each bin
         ax.plot([x * dodge for x in xs], [p["x"] * p["b1"][n] for p in bins],
-                **style_series(slot, label="%s: %.2f/%d, %d/%d in"
+                **style_series(slot, label="%s: %.2f/%d, %d/%d"
                                % (label, c["chi2_b1"], c["ndf"], c["within_b1"],
                                   c["ndf"]), marker=mk))
         pk = style_series(slot, marker=mk)
@@ -496,13 +496,13 @@ def plot(report, out_dir=None):
     fz = report.get("subrows", {}).get(FROZEN_SUBROW)      # K1 (2026-11-17): the frozen table
     if fz:
         ax.plot(xs, [p["x"] * p["b1_frozen_table"] for p in bins], "x", color=MUTED,
-                markersize=7, zorder=5, label="Miller x 0.5, frozen table (until K1): "
-                "%.2f/%d, %d/%d in" % (fz["chi2_b1"], fz["ndf"], fz["within_b1"], fz["ndf"]))
+                markersize=7, zorder=5, label="Miller x0.5, frozen (until K1): "
+                "%.2f/%d, %d/%d" % (fz["chi2_b1"], fz["ndf"], fz["within_b1"], fz["ndf"]))
     ax.set_xscale("log")
     ax.set_ylabel("x b1^d (per nucleon)")
     lo, hi = ax.get_ylim()
     ax.set_ylim(lo - 0.75 * (hi - lo), hi)  # room for the legend below the data
-    ax.legend(loc="lower center", ncol=2, fontsize=7,
+    ax.legend(loc="lower center", ncol=2, fontsize=6.6,  # K4 note (2026-11-19): entries shortened and the font 7 -> 6.6 so the legend stays inside the axes (it overflowed to the left over the y label and the lowest tick)
               title="chi2(b1)/ndf, bins within tolerance", title_fontsize=7)
     axp.set_xlabel("<x> of the HERMES bin (each at its own <Q2>, 0.51-4.69 GeV^2)")
     axp.set_ylabel("(model - data)/sigma")

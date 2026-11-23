@@ -22,7 +22,7 @@ sigma(apar+)/sigma(unpol) - 1 = -6.80e-4, and a sigma comparison between an
 unweighted and a weighted sample resolves it at 3 sigma only with >~ 4e7
 events per route -- a closure that could not tell a working Mode W from
 w = 1.  In this window the EXACT tables (sigma_tot_pb, noise-free) give a
-shift of +1.47 % (toy SFs; +1.59 % on D7's grids; +1.66 % since A1, 2026-11-03), resolved at 3 sigma by ~ 8.3e4 events per route; the
+shift of +1.47 % (toy SFs; +1.59 % on D7's grids; +1.66 % since A1, 2026-11-03; +1.65 % since the K1 (d) note, 2026-11-19, the helper's kernel then carrying the run's b1/F1 at 2.5 GeV2), resolved at 3 sigma by ~ 8.3e4 events per route; the
 window was picked from those exact numbers alone (x >= 0.05/0.1/0.2 and
 y >= 0.3/0.5/0.7 were tabulated), before any pull in it was computed.
 

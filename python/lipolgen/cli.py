@@ -48,7 +48,7 @@ from . import (B1_MODELS, B1_UNPOL, CHANNELS, CLUSTER_WAVES, FSI, OPTICS,
 #: window's top cell (x = 0.954993, Q2 = 167.34413006, 6Li) -- re-taken
 #: 2026-10-29 for D7 on CT18NLO / NNPDFpol1.1 (li6-convolution on
 #: `--b1-unpol ct18nlo`, the default's own object), whose F1 there is x0.134
-#: of ToyF2's: 51.87 / 42.85 / 1.156 since A1 (48.67 / 42.85 / 1.085 before).  On the toy (2026-09-16, the shipped
+#: of ToyF2's: 51.87 / 42.85 / 1.156 since A1 (48.67 / 42.85 / 1.085 before; K1 (2026-11-17): the frozen table's -- the run surface reads cdks / miller as b1/F1 at 2.5 GeV2, B1_TOP_CELL_B1_OVER_F1_K1).  On the toy (2026-09-16, the shipped
 #: kernel until D7): 6.52 / 5.91 / 0.145 -- `default_inclusive_kernel(ion, m)`
 #: with one argument still returns those.  The D7 recipe, with U, P =
 #: `_l.make_lhapdf_unpol_sf(_l.UNPOL_SF_DEFAULT)`, `..._pol_sf(POL_SF_DEFAULT)`:
@@ -60,17 +60,17 @@ from . import (B1_MODELS, B1_UNPOL, CHANNELS, CLUSTER_WAVES, FSI, OPTICS,
 B1_TOP_CELL_X = 0.954993
 B1_TOP_CELL_Q2 = 167.34413006
 B1_TOP_CELL_B1_OVER_F1 = {"cdks": 51.87, "li6-convolution": 42.85,   # D7; A1 (2026-11-03): cdks 48.67 -> 51.87,
-                          "miller": 1.156}   # miller 1.085 -> 1.156 (the 6Li transfer x1.06576)
+                          "miller": 1.156}; B1_TOP_CELL_B1_OVER_F1_K1 = {"cdks": 7.994, "miller": 0.1782}   # miller 1.085 -> 1.156 (the 6Li transfer x1.06576); K1 (2026-11-17), measured 2026-11-19: the same cell on the RUN-SURFACE kernel (b1_reference_q2 = B1_REFERENCE_Q2); li6-convolution does not read K1
 
 #: The sentence those numbers are quoted in, written ONCE.
 B1_TOP_CELL_NOTE = (
     "both opt-in backends carry the CDKS camp's b1_d, a Q2 = 2.5 "
     "digitization with no Q2 evolution, and in the topmost default cell "
-    "(x = %.3f) b1/F1 reaches %.2f (cdks) resp. %.2f (li6-convolution) -- "
+    "(x = %.3f) b1/F1 reaches %.2f (cdks) resp. %.2f (li6-convolution) -- %.2f for cdks on the run surface, which reads that column as b1/F1 at 2.5 GeV2 since K1 (2026-11-17), still -- "
     "past where the phi-averaged density 1 + w_avg stays positive, so "
     "InclusiveSampler refuses the run" % (
         B1_TOP_CELL_X, B1_TOP_CELL_B1_OVER_F1["cdks"],
-        B1_TOP_CELL_B1_OVER_F1["li6-convolution"]))
+        B1_TOP_CELL_B1_OVER_F1["li6-convolution"], B1_TOP_CELL_B1_OVER_F1_K1["cdks"]))
 
 
 def _load_config_file(path):
@@ -539,7 +539,7 @@ def build_parser():
                         "against Q_d = +0.2859(3) "
                         "fm^2 -- the alpha-d D wave enters the closest "
                         "measured observable with the OPPOSITE sign to the "
-                        "deuteron's and nearly cancels it.  RUN 0 / 1 / 2 (x2 at --x-max 0.85, D7) and "
+                        "deuteron's and nearly cancels it.  RUN 0 / 1 / 2 (x2 at --x-max 0.85, D7; K1 (2026-11-17), measured 2026-11-19: at 0.95 on cdks, still 0.85 on li6-convolution --b1-unpol ct18nlo) and "
                         "quote the envelope; never quote one row alone.  "
                         "REFUSED with --b1-model miller (the band is not "
                         "applied to the published numbers, so recording it "
@@ -698,10 +698,10 @@ def build_parser():
                         "li6-convolution: both carry the CDKS camp's b1_d, a "
                         "Q2 = 2.5 DIGITIZATION with no Q2 evolution, and in "
                         "the topmost default cell (x = %.3f) its b1/F1 "
-                        "reaches %.2f resp. %.2f -- past the point where "
+                        "reaches %.2f resp. %.2f (the frozen table; %.2f for cdks on the run surface since K1, 2026-11-17) -- past the point where "
                         "1 + w_avg stays positive and the sampler refuses the "
                         "run.  Use --x-max 0.95.  Miller's b1 is a ratio "
-                        "model (%.3f at the same point) and does not need "
+                        "model (%.3f at the same point; %.4f on the run surface since K1) and does not need "
                         "it.  ON THE SHIPPED DEFAULT (D7: CT18NLO / "
                         "NNPDFpol1.1) --x-max 0.95 is ALSO NEEDED, for the "
                         "SAME positivity reason, by --plan helicity-flip at "
@@ -713,16 +713,16 @@ def build_parser():
                         "d config 2, tagged-d-p 0 / 1, tagged-6Li-alpha 0 -- "
                         "and the inclusive 6Li one of A1) in the top cell -- J1 (2026-11-10): since the deuteron's b1 slot is MillerB1 itself, EVERY inclusive d plan and config was refused at 1.0 (the rank-2 term, the whole x = 0.955 row) -- J1 note (2026-11-12): no longer, the deuteron's b1 is confined to the spin-1 positivity domain and all build at 1.0; by "
                         "--inclusive-b1 on --channel tagged-6Li-alpha "
-                        "(1 + w_avg = -0.1302 at x = 0.955, Q2 = 167.3); and "
+                        "(1 + w_avg = -0.1302 at x = 0.955, Q2 = 167.3; K1 (2026-11-17): builds at 1.0 on the run surface); and "
                         "the mandatory band's x2 row (--b1-band-scale 2) "
                         "needs 0.85: refused at 0.95 and 0.9 (cell x = "
-                        "0.871, the rank-2 term alone).  The sampler refuses "
+                        "0.871, the rank-2 term alone; K1 (2026-11-17), measured 2026-11-19: on cdks the run surface builds it at 0.95, that refusal being the frozen table's, --b1-ref-q2 0; li6-convolution --b1-unpol ct18nlo still needs 0.85).  The sampler refuses "
                         "each by name and COMPUTES the cure; --unpol-sf toy "
                         "--pol-sf toy runs the two and --inclusive-b1 at 1.0 "
                         "and the x2 row at 0.95, as before D7"
                         % (B1_TOP_CELL_X, B1_TOP_CELL_B1_OVER_F1["cdks"],
-                           B1_TOP_CELL_B1_OVER_F1["li6-convolution"],
-                           B1_TOP_CELL_B1_OVER_F1["miller"]))
+                           B1_TOP_CELL_B1_OVER_F1["li6-convolution"], B1_TOP_CELL_B1_OVER_F1_K1["cdks"],
+                           B1_TOP_CELL_B1_OVER_F1["miller"], B1_TOP_CELL_B1_OVER_F1_K1["miller"]))
     p.add_argument("--coherent-f0", type=float, default=None)
     p.add_argument("--coherent-slope-b", type=float, default=None)
     p.add_argument("--coherent-amp", type=float, default=None)

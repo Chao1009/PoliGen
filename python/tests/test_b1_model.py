@@ -1382,3 +1382,21 @@ def test_k1_the_band_x2_row_on_the_run_surface():
     with pytest.raises(RuntimeError) as e:
         _l.Pipeline(_cfg("cdks", band=2.0, x_max=None, sf="default"), lg.tensor_thirds_plan(0.7, 0.6))
     assert "at x = 0.955" in str(e.value) and "from the RANK-2 term" in str(e.value)
+
+
+def test_k1_the_top_cell_on_the_run_surface():
+    """K1 (2026-11-17), phase P2 (2026-11-19): `cli.B1_TOP_CELL_B1_OVER_F1_K1`
+    is what the RUN-SURFACE kernel (b1_reference_q2 = B1_REFERENCE_Q2) computes
+    in the top cell for the two models K1 reads; the frozen pair above stays
+    the factory's, and the refusal sentence carries both."""
+    ion = _l.ion_by_name("6Li")
+    U = _l.make_lhapdf_unpol_sf(_l.UNPOL_SF_DEFAULT)
+    P = _l.make_lhapdf_pol_sf(_l.POL_SF_DEFAULT)
+    for name, want in cli.B1_TOP_CELL_B1_OVER_F1_K1.items():
+        model = {"cdks": _l.B1Model.Cdks, "miller": _l.B1Model.Miller}[name]
+        d = _l.default_inclusive_kernel(ion, model, unpol_sf=U, pol_sf=P,
+                                        b1_reference_q2=_l.B1_REFERENCE_Q2).tables(
+            cli.B1_TOP_CELL_X, cli.B1_TOP_CELL_Q2).as_dict()
+        tol = 0.0005 if want >= 1.0 else 0.00005
+        assert d["b1"] / d["f1"] == pytest.approx(want, abs=tol), (name, d["b1"] / d["f1"])
+    assert "7.99 for cdks on the run surface" in cli.B1_TOP_CELL_NOTE

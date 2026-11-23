@@ -71,7 +71,7 @@ def _state(m, theta_s=math.pi / 2):
 
 @pytest.fixture(scope="module")
 def kernels():
-    shipped = lg.shipped_inclusive_kernel(_l.li6())
+    shipped = lg.shipped_inclusive_kernel(_l.li6(), b1_reference_q2=0.0)   # K1 (d) note (2026-11-19): the helper's default is now the run's reading; the six-point pins below are the frozen table's, so 0 is passed explicitly
     p = _l.Pipeline(lg.make_config(events=10), lg.make_plan("tensor-thirds", j=1.0))
     return shipped, p.dis_sampler.kernel
 

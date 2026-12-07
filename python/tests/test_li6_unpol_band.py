@@ -182,7 +182,7 @@ def test_unpol_sf_axis_is_flat_on_b1(b1_unpol):
         assert [k.tables(x, Q2).b1 for x in XS] == ref_b1
         # ... while the kernel's own F1 DOES move, which is the other half.
         assert k.tables(0.10, Q2).f1 != ref.tables(0.10, Q2).f1
-    direct = model(b1_unpol)
+    direct = model(b1_unpol, deuteron_b1_reference_q2=lg.B1_REFERENCE_Q2)  # K1 (c) note (2026-11-19, ruled 2026-11-23): re-taken -- the run surface hands --b1-ref-q2 (default 2.5) to the object (was model(b1_unpol), the frozen column)
     assert ref_b1 == [direct.b1(x, Q2, 0.0) for x in XS]
 
 

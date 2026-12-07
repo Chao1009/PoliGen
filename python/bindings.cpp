@@ -1902,7 +1902,7 @@ static void bind_sf(py::module_& m) {
                      &Li6ConvolutionOptions::use_spectroscopic_factor)
       .def_readwrite("norm_target", &Li6ConvolutionOptions::norm_target)
       .def_readwrite("finite_q_delta", &Li6ConvolutionOptions::finite_q_delta)
-      .def_readwrite("quad", &Li6ConvolutionOptions::quad);
+      .def_readwrite("quad", &Li6ConvolutionOptions::quad).def_readwrite("deuteron_b1_reference_q2", &Li6ConvolutionOptions::deuteron_b1_reference_q2, "K1 (c) note (2026-11-19, ruled 2026-11-23): Q0^2 [GeV2] at which the embedded deuteron's column is read UNDER THE INTEGRAL as b1_d(z, Q0^2) * [F1_d(z, Q2) / F1_d(z, Q0^2)], this object's own F1_d (f1_deuteron) at both scales, zero where F1_d(z, Q0^2) <= 0 (all z >= 1, so the column's strip above z = 1 is dropped at Q0^2 too); applied to the embedded-S and CG terms and the two CG remainders, not to the alpha-d D-wave terms.  0 (the default) = the frozen column, bit for bit the object before the note; negative / non-finite refused by the constructor.");  // K1 (c) note (2026-11-19, ruled 2026-11-23)
 
   py::class_<Li6ConvolutionB1, TensorSF, std::shared_ptr<Li6ConvolutionB1>>(
       m, "Li6ConvolutionB1",
@@ -1951,7 +1951,7 @@ static void bind_sf(py::module_& m) {
       .def("f1_alpha", &Li6ConvolutionB1::f1_alpha, py::arg("x"), py::arg("q2"))
       .def("deuteron_b1", [](const Li6ConvolutionB1& b) {
         return std::const_pointer_cast<TensorSF>(b.deuteron_b1());
-      })
+      }).def("deuteron_b1_reference_q2", &Li6ConvolutionB1::deuteron_b1_reference_q2, "K1 (c) note (2026-11-19, ruled 2026-11-23): the option the embedded column is folded with (0 = frozen); deuteron_b1() stays the unscaled column")
       .def("close_kumano_integral", &Li6ConvolutionB1::close_kumano_integral,
            py::arg("lo") = 0.01, py::arg("hi") = 1.2, py::arg("q2") = 2.5,
            py::arg("n") = 241)
@@ -4569,7 +4569,7 @@ static void bind_pipeline(py::module_& m) {
                      "non-Miller model together with a caller-supplied "
                      "kernel, and refuses Li6Convolution off the inclusive "
                      "channel or off 6Li.")
-      .def_readwrite("b1_reference_q2", &PipelineConfig::b1_reference_q2, "K1 (2026-11-17): --b1-ref-q2 [GeV2], default B1_REFERENCE_Q2 = 2.5: the digitized deuteron b1 table read as b1/F1 at this scale, b1 = b1_table F1(x, Q2)/F1(x, Q0^2); 0 = the frozen table (the pre-K1 reading).  Read on the inclusive 6Li / d kernel at b1_model miller or cdks and on tagged-6Li-alpha with --inclusive-b1; elsewhere the default is labelled not-read and a moved value refused.").def_readwrite("b1_band_scale", &PipelineConfig::b1_band_scale,
+      .def_readwrite("b1_reference_q2", &PipelineConfig::b1_reference_q2, "K1 (2026-11-17): --b1-ref-q2 [GeV2], default B1_REFERENCE_Q2 = 2.5: the digitized deuteron b1 table read as b1/F1 at this scale, b1 = b1_table F1(x, Q2)/F1(x, Q0^2); 0 = the frozen table (the pre-K1 reading).  Read on the inclusive 6Li / d kernel at b1_model miller or cdks and on tagged-6Li-alpha with --inclusive-b1; elsewhere the default is labelled not-read and a moved value refused.  K1 (c) note (2026-11-19, ruled 2026-11-23): read on inclusive 6Li at b1_model li6-convolution too -- the embedded deuteron's digitized column folded as b1_d(z, Q0^2) F1_d(z, Q2)/F1_d(z, Q0^2) with the convolution's own F1_d (the --b1-unpol backend's), zero on z >= 1; checked against the --b1-unpol grid's Q2 range.").def_readwrite("b1_band_scale", &PipelineConfig::b1_band_scale,
                      "The MANDATORY 100 % band: multiplies the whole b1 of "
                      "the Cdks and Li6Convolution backends.  Run 0/1/2 and "
                      "quote the envelope -- never a single row.")
@@ -4728,7 +4728,7 @@ static void bind_pipeline(py::module_& m) {
   }, py::arg("ion"), py::arg("model") = B1Model::Miller,
      py::arg("band_scale") = 1.0, py::arg("w_alpha_d") = 1.0,
      py::arg("b1_unpol") = nullptr, py::arg("r_source") = RSource::Unset,
-     py::arg("unpol_sf") = nullptr, py::arg("pol_sf") = nullptr, py::arg("b1_transfer") = LI6_B1_RANK2_TRANSFER, py::arg("b1_reference_q2") = 0.0);  // A1; K1 (2026-11-17): b1_reference_q2, 0 = the frozen table (the class level); the run surface passes B1_REFERENCE_Q2
+     py::arg("unpol_sf") = nullptr, py::arg("pol_sf") = nullptr, py::arg("b1_transfer") = LI6_B1_RANK2_TRANSFER, py::arg("b1_reference_q2") = 0.0);  // A1; K1 (2026-11-17): b1_reference_q2, 0 = the frozen table (the class level); the run surface passes B1_REFERENCE_Q2; K1 (c) note (2026-11-19, ruled 2026-11-23): on Li6Convolution it goes to the convolution's embedded column, the kernel option 0
 
   m.def("momentum_residual", &momentum_residual, py::arg("ev"));
   m.def("momentum_scale", &momentum_scale, py::arg("ev"));
@@ -5240,7 +5240,7 @@ static void bind_io(py::module_& m) {
   }, py::arg("pipeline"),
      "A3: the share of THIS run's rate the |g1| <= F1 clip binds on "
      "(meta['g1_clipped_rate_fraction']; NaN where g1 is not read), the largest "
-     "unclipped |A1| per species read (NaN where not read) and the banner sentence.");  m.def("b1_rank2_confinement", [](const Pipeline& p) { const B1RankTwoConfinement c = b1_rank2_confinement(p); py::dict d; d["applied"] = c.applied; d["b1_clipped_rate_fraction"] = c.fraction; d["n_cells"] = c.n_cells; d["n_upper"] = c.n_upper; d["n_lower"] = c.n_lower; d["max_b1_over_f1"] = c.max_b1_over_f1; d["max_at_x"] = c.max_at_x; d["max_at_q2"] = c.max_at_q2; d["report"] = c.report; return d; }, py::arg("pipeline"), "J1 note (2026-11-12): the share of THIS run's rate the spin-1 positivity confinement of the deuteron's rank-2 slot binds on (meta['b1_clipped_rate_fraction'], written only where applied), the binding cells by half, the largest unconfined b1/F1 and where, and the banner sentence.");  m.def("b1_reference_q2_is_read", &b1_reference_q2_is_read, py::arg("config"), "K1 (2026-11-17): whether this config reads PipelineConfig.b1_reference_q2 (--b1-ref-q2): the inclusive 6Li / d kernel at b1_model miller or cdks, or tagged-6Li-alpha with --inclusive-b1.");
+     "unclipped |A1| per species read (NaN where not read) and the banner sentence.");  m.def("b1_rank2_confinement", [](const Pipeline& p) { const B1RankTwoConfinement c = b1_rank2_confinement(p); py::dict d; d["applied"] = c.applied; d["b1_clipped_rate_fraction"] = c.fraction; d["n_cells"] = c.n_cells; d["n_upper"] = c.n_upper; d["n_lower"] = c.n_lower; d["max_b1_over_f1"] = c.max_b1_over_f1; d["max_at_x"] = c.max_at_x; d["max_at_q2"] = c.max_at_q2; d["report"] = c.report; return d; }, py::arg("pipeline"), "J1 note (2026-11-12): the share of THIS run's rate the spin-1 positivity confinement of the deuteron's rank-2 slot binds on (meta['b1_clipped_rate_fraction'], written only where applied), the binding cells by half, the largest unconfined b1/F1 and where, and the banner sentence.");  m.def("b1_reference_q2_is_read", &b1_reference_q2_is_read, py::arg("config"), "K1 (2026-11-17): whether this config reads PipelineConfig.b1_reference_q2 (--b1-ref-q2): the inclusive 6Li / d kernel at b1_model miller or cdks, or tagged-6Li-alpha with --inclusive-b1; K1 (c) note (2026-11-19, ruled 2026-11-23): also inclusive 6Li at b1_model li6-convolution (the embedded deuteron's column).");
 #if LIPOLGEN_HAVE_LHAPDF
   m.attr("LHAPDF_EXTRAPOLATOR") = std::string(LHAPDF_EXTRAPOLATOR);
   m.attr("LHAPDF_INTERPOLATOR") = std::string(LHAPDF_INTERPOLATOR);

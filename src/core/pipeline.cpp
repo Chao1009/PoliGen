@@ -1159,7 +1159,7 @@ std::shared_ptr<const InclusiveKernel> default_inclusive_kernel(
     std::shared_ptr<const UnpolSF> b1_unpol,
     std::shared_ptr<const UnpolSF> unpol_sf,
     std::shared_ptr<const PolSF> pol_sf, RSource r_source, double b1_transfer, double b1_reference_q2) {
-  InclusiveKernel::Options opt;  opt.b1_reference_q2 = b1_reference_q2;  if (b1_reference_q2 != 0.0 && model == B1Model::Li6Convolution) throw std::runtime_error("default_inclusive_kernel: b1_reference_q2 = " + fmt_g(b1_reference_q2) + " with b1_model = li6-convolution is refused -- K1 (2026-11-17) reads a DIGITIZED table (MillerB1, CdksB1) as b1/F1 at a reference scale, and the convolution is not one (its alpha-d terms convolve F1 at the running Q2); pass 0");  // K1 (2026-11-17): -> InclusiveKernel::Options::b1_reference_q2 (the kernel refuses a negative / non-finite value and a positive one off spin 1)
+  InclusiveKernel::Options opt;  opt.b1_reference_q2 = b1_reference_q2;  // K1 (2026-11-17): -> InclusiveKernel::Options::b1_reference_q2 (the kernel refuses a negative / non-finite value and a positive one off spin 1).  K1 (c) note (2026-11-19, ruled 2026-11-23): on the Li6Convolution branch below the value goes to Li6ConvolutionOptions::deuteron_b1_reference_q2 (the embedded deuteron's column under the integral) and this kernel option is reset to 0 there -- one reading, once; the refusal of a positive value on that model (K1, 2026-11-17) is gone
   // ONE UnpolSF, shared: the core must not link LHAPDF or PYTHIA (sf.hpp),
   // so an `LhapdfSF` / `MstwSF` only ever enters through the `unpol_sf`
   // argument (the `Pipeline` passes the tier's D7 grids, `set_unpol_sf`), a
@@ -1229,7 +1229,7 @@ std::shared_ptr<const InclusiveKernel> default_inclusive_kernel(
       // `ToyF2`, and `b1_unpol = Toy` would then record "toy" for something
       // else -- which `PipelineConfig::validate()` refuses outright rather
       // than resolve silently.
-      o.unpol = b1_unpol ? std::move(b1_unpol) : f2;
+      o.unpol = b1_unpol ? std::move(b1_unpol) : f2;  o.deuteron_b1_reference_q2 = b1_reference_q2;  opt.b1_reference_q2 = 0.0;  // K1 (c) note (2026-11-19, ruled 2026-11-23): the reference scale reaches the convolution's embedded column (the object's own F1_d, i.e. this `o.unpol`, at both scales; 0 = the frozen column) and NOT the kernel's slot as well
       // `--r-source`: ONE R OBJECT INTO BOTH HALVES OF THE RATIO.  The
       // shipped tensor observable is K/D_phi (`azz`, asymmetries.hpp); its
       // numerator's R is `Li6ConvolutionOptions::r_func` and its
@@ -1289,7 +1289,7 @@ std::string rank2_input_report(const PipelineConfig& cfg, const RunPlan& plan) {
   if (kernel_fills_rank2(ion)) {
     return std::string("b1_model = ") + b1_model_name(cfg.b1_model) +
            " (spin 1: b1_func filled, b2 = 2x*b1 by default, delta_func = "
-           "toy_delta_gluon at the 1e-2 discovery scale, Jaffe-Manohar Delta)" + std::string(spin1_rank2_camp(ion) == Spin1Camp::Deuteron ? "; on the deuteron b1_func is MillerB1 itself, per nucleon, unmapped, and the 6Li rank-2 transfer is not read (J1, 2026-11-10); confined to the spin-1 leading-order positivity domain -(3/2) F1 <= b1 <= 3 (F1 - |g1|) per nucleon, b2 in step (J1 note, 2026-11-12; meta b1_clipped_rate_fraction)" : "") + std::string(!b1_reference_q2_is_read(cfg) ? "" : cfg.b1_reference_q2 > 0.0 ? "; K1 (2026-11-17): the digitized table is read as the ratio b1/F1 at Q0^2 = " + fmt_g(cfg.b1_reference_q2) + " GeV2, b1(x, Q2) = b1_table(x) F1(x, Q2)/F1(x, Q0^2) with the kernel's own F1, b2 in step" + std::string(spin1_rank2_camp(ion) == Spin1Camp::Deuteron ? ", before the confinement" : "") + " (--b1-ref-q2; meta b1_reference_q2)" : "; K1 (2026-11-17): --b1-ref-q2 0, the frozen table (the reading shipped until K1)");
+           "toy_delta_gluon at the 1e-2 discovery scale, Jaffe-Manohar Delta)" + std::string(spin1_rank2_camp(ion) == Spin1Camp::Deuteron ? "; on the deuteron b1_func is MillerB1 itself, per nucleon, unmapped, and the 6Li rank-2 transfer is not read (J1, 2026-11-10); confined to the spin-1 leading-order positivity domain -(3/2) F1 <= b1 <= 3 (F1 - |g1|) per nucleon, b2 in step (J1 note, 2026-11-12; meta b1_clipped_rate_fraction)" : "") + std::string(!b1_reference_q2_is_read(cfg) ? "" : cfg.b1_model == B1Model::Li6Convolution ? (cfg.b1_reference_q2 > 0.0 ? "; K1 (c) note (2026-11-19, ruled 2026-11-23): the embedded deuteron's digitized CDKS b1 column is read under the integral as b1_d(z, Q0^2) F1_d(z, Q2)/F1_d(z, Q0^2) at Q0^2 = " + fmt_g(cfg.b1_reference_q2) + " GeV2, with the convolution's own F1_d (the --b1-unpol backend's) at both scales, zero on z >= 1; the alpha-d D-wave terms fold F1 at the running Q2 as before (--b1-ref-q2; meta b1_reference_q2)" : std::string("; K1 (c) note (2026-11-19, ruled 2026-11-23): --b1-ref-q2 0, the frozen embedded-deuteron column (the reading shipped until the note)")) : cfg.b1_reference_q2 > 0.0 ? "; K1 (2026-11-17): the digitized table is read as the ratio b1/F1 at Q0^2 = " + fmt_g(cfg.b1_reference_q2) + " GeV2, b1(x, Q2) = b1_table(x) F1(x, Q2)/F1(x, Q0^2) with the kernel's own F1, b2 in step" + std::string(spin1_rank2_camp(ion) == Spin1Camp::Deuteron ? ", before the confinement" : "") + " (--b1-ref-q2; meta b1_reference_q2)" : "; K1 (2026-11-17): --b1-ref-q2 0, the frozen table (the reading shipped until K1)");
   }
   if (!kernel_has_rank2_sector_unfilled(ion)) {
     return std::string("no rank-2 sector at spin ") + fmt_g(ion.spin) +
@@ -1706,7 +1706,7 @@ Pipeline::Pipeline(PipelineConfig config, RunPlan plan)
                                   ion, cfg_.b1_model, cfg_.b1_band_scale,
                                   cfg_.b1_alpha_d_dwave_weight,
                                   cfg_.b1_unpol_sf, cfg_.unpol_sf_obj,
-                                  cfg_.pol_sf_obj, cfg_.r_source, LI6_B1_RANK2_TRANSFER, b1_reference_q2_applied(cfg_));  // K1 (2026-11-17): b1/F1 at Q0^2 where the knob is read (0 elsewhere: the coherent channel, li6-convolution, 7Li)
+                                  cfg_.pol_sf_obj, cfg_.r_source, LI6_B1_RANK2_TRANSFER, b1_reference_q2_applied(cfg_));  // K1 (2026-11-17): b1/F1 at Q0^2 where the knob is read (0 elsewhere: the coherent channel, li6-convolution, 7Li); K1 (c) note (2026-11-19, ruled 2026-11-23): li6-convolution reads it now, and the factory hands it to the convolution's embedded column, not to the kernel's slot
     dis_sampler_ = std::make_shared<InclusiveSampler>(kernel, beams_,
                                                       cfg_.scenario, cfg_.grid);
   }
@@ -4166,7 +4166,7 @@ std::pair<std::string, std::string> sf_extrapolation(const Pipeline& p,
 bool b1_reference_q2_is_read(const PipelineConfig& cfg) {
   if (cfg.channel == PipelineChannel::TaggedLi6Alpha) return cfg.struck.inclusive_b1;
   if (cfg.channel != PipelineChannel::Inclusive || cfg.kernel) return false;
-  if (cfg.b1_model != B1Model::Miller && cfg.b1_model != B1Model::Cdks) return false;
+  if (cfg.b1_model != B1Model::Miller && cfg.b1_model != B1Model::Cdks && cfg.b1_model != B1Model::Li6Convolution) return false;  // K1 (c) note (2026-11-19, ruled 2026-11-23): li6-convolution reads it too -- its embedded deuteron's digitized column, under the integral
   return kernel_fills_rank2(ion_by_name(cfg.isotope));
 }
 
@@ -4182,7 +4182,7 @@ std::string b1_reference_q2_report(const PipelineConfig& cfg) {
       "at both scales, b2 in step, so A_zz ~ b1/F1 does not depend on Q2 at "
       "fixed x (InclusiveKernel::Options::b1_reference_q2; an approximation, "
       "not a derivation); 0 = the frozen table, the reading shipped until K1";
-  if (b1_reference_q2_is_read(cfg)) {
+  if (b1_reference_q2_is_read(cfg)) {  if (cfg.channel == PipelineChannel::Inclusive && cfg.b1_model == B1Model::Li6Convolution) return "the reference scale Q0^2 [GeV2] at which the li6-convolution backend reads its EMBEDDED deuteron's digitized CDKS b1 column (K1 (c) note, 2026-11-19, ruled 2026-11-23; under the author's K1, 2026-11-17): under the integral, at the folded argument z, b1_d(z, Q2) = b1_d(z, Q0^2) F1_d(z, Q2) / F1_d(z, Q0^2) with the convolution's OWN per-nucleon F1_d (the --b1-unpol backend's, CDKS Eq. (22)) at both scales, ZERO on z >= 1 where that F1_d is 0 -- so the column's strip 1 <= z <= 1.59 is dropped at Q0^2 too (-0.5 % of b1 at x = 0.871, -5.4 % at 0.955 at Q2 = Q0^2); the alpha-d D-wave terms fold F1 at the running Q2 as before, the kernel's own F1 at x is not used (one reading, once: InclusiveKernel::Options::b1_reference_q2 is 0 here), and this backend's b1/F1 is NOT Q2-independent (Li6ConvolutionOptions::deuteron_b1_reference_q2); 0 = the frozen column -- here b1_model = li6-convolution on " + cfg.isotope;  // K1 (c) note (2026-11-19, ruled 2026-11-23)
     return what + (cfg.channel == PipelineChannel::TaggedLi6Alpha
                        ? std::string(" -- here the struck deuteron's MillerB1 slot (--inclusive-b1)")
                        : std::string(" -- here b1_model = ") + b1_model_name(cfg.b1_model) +
@@ -4199,7 +4199,7 @@ std::string b1_reference_q2_report(const PipelineConfig& cfg) {
           : "not read at b1_model = " + std::string(b1_model_name(cfg.b1_model)) + ": ";
   return scope + what + "; it is read only where a digitized table is the "
          "rank-2 input of the run (b1_model = miller or cdks on the inclusive "
-         "6Li / deuteron kernel, --inclusive-b1 on tagged-6Li-alpha), so "
+         "6Li / deuteron kernel, the embedded deuteron's column of li6-convolution on 6Li since the K1 (c) note of 2026-11-19 (ruled 2026-11-23), --inclusive-b1 on tagged-6Li-alpha), so "
          "validate() refuses any value but the default " +
          fmt_g(B1_REFERENCE_Q2) + " here";
 }
@@ -4234,14 +4234,14 @@ void validate_b1_reference_q2(const PipelineConfig& cfg) {
     // kernel's own slot where a caller filled it, else the selector's object
     const std::shared_ptr<const UnpolSF> f2 =
         (cfg.channel == PipelineChannel::TaggedLi6Alpha && cfg.struck.f2_source)
-            ? cfg.struck.f2_source : cfg.unpol_sf_obj;
+            ? cfg.struck.f2_source : (cfg.channel == PipelineChannel::Inclusive && cfg.b1_model == B1Model::Li6Convolution && cfg.b1_unpol_sf) ? cfg.b1_unpol_sf : cfg.unpol_sf_obj;  // K1 (c) note (2026-11-19, ruled 2026-11-23): on li6-convolution the F1 the convolution folds -- the --b1-unpol backend's object, or, with --b1-unpol unset (toy: no object), the kernel's own
     const std::pair<double, double> g =
         f2 ? f2->grid_q2_range() : std::pair<double, double>(0.0, 0.0);
     if (g.second > 0.0 && (v < g.first || v > g.second)) {
       throw std::runtime_error(
           "PipelineConfig: --b1-ref-q2 " + fmt_g(v) + " GeV2 is outside the "
           "unpolarised grid's own Q2 range [" + fmt_g(g.first) + ", " +
-          fmt_g(g.second) + "] GeV2 (" + unpol_sf_name(cfg.unpol_sf) +
+          fmt_g(g.second) + "] GeV2 (" + ((cfg.channel == PipelineChannel::Inclusive && cfg.b1_model == B1Model::Li6Convolution && cfg.b1_unpol_sf) ? std::string("--b1-unpol ") + b1_unpol_name(cfg.b1_unpol) + ", the F1 li6-convolution folds" : std::string(unpol_sf_name(cfg.unpol_sf))) +  // K1 (c) note (2026-11-19, ruled 2026-11-23): name the grid that was checked
           ", frozen at its edges since D7), so F1(x, Q0^2) would be the edge's "
           "and the value would be read as another -- choose Q0^2 inside the "
           "grid, or 0 for the frozen table (K1, 2026-11-17)");

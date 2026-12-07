@@ -48,7 +48,7 @@ from . import (B1_MODELS, B1_UNPOL, CHANNELS, CLUSTER_WAVES, FSI, OPTICS,
 #: window's top cell (x = 0.954993, Q2 = 167.34413006, 6Li) -- re-taken
 #: 2026-10-29 for D7 on CT18NLO / NNPDFpol1.1 (li6-convolution on
 #: `--b1-unpol ct18nlo`, the default's own object), whose F1 there is x0.134
-#: of ToyF2's: 51.87 / 42.85 / 1.156 since A1 (48.67 / 42.85 / 1.085 before; K1 (2026-11-17): the frozen table's -- the run surface reads cdks / miller as b1/F1 at 2.5 GeV2, B1_TOP_CELL_B1_OVER_F1_K1).  On the toy (2026-09-16, the shipped
+#: of ToyF2's: 51.87 / 42.85 / 1.156 since A1 (48.67 / 42.85 / 1.085 before; K1 (2026-11-17): the frozen table's -- the run surface reads cdks / miller as b1/F1 at 2.5 GeV2, B1_TOP_CELL_B1_OVER_F1_K1; K1 (c) note (2026-11-19, ruled 2026-11-23): and li6-convolution's embedded column under the integral, its entry there).  On the toy (2026-09-16, the shipped
 #: kernel until D7): 6.52 / 5.91 / 0.145 -- `default_inclusive_kernel(ion, m)`
 #: with one argument still returns those.  The D7 recipe, with U, P =
 #: `_l.make_lhapdf_unpol_sf(_l.UNPOL_SF_DEFAULT)`, `..._pol_sf(POL_SF_DEFAULT)`:
@@ -60,17 +60,17 @@ from . import (B1_MODELS, B1_UNPOL, CHANNELS, CLUSTER_WAVES, FSI, OPTICS,
 B1_TOP_CELL_X = 0.954993
 B1_TOP_CELL_Q2 = 167.34413006
 B1_TOP_CELL_B1_OVER_F1 = {"cdks": 51.87, "li6-convolution": 42.85,   # D7; A1 (2026-11-03): cdks 48.67 -> 51.87,
-                          "miller": 1.156}; B1_TOP_CELL_B1_OVER_F1_K1 = {"cdks": 7.994, "miller": 0.1782}   # miller 1.085 -> 1.156 (the 6Li transfer x1.06576); K1 (2026-11-17), measured 2026-11-19: the same cell on the RUN-SURFACE kernel (b1_reference_q2 = B1_REFERENCE_Q2); li6-convolution does not read K1
+                          "miller": 1.156}; B1_TOP_CELL_B1_OVER_F1_K1 = {"cdks": 7.994, "miller": 0.1782, "li6-convolution": 3.598}   # miller 1.085 -> 1.156 (the 6Li transfer x1.06576); K1 (2026-11-17), measured 2026-11-19: the same cell on the RUN-SURFACE kernel (b1_reference_q2 = B1_REFERENCE_Q2); li6-convolution does not read K1 -- K1 (c) note (2026-11-19, ruled 2026-11-23), measured 2026-11-24: it does now (its embedded column under the integral), 42.85 -> 3.598 on --b1-unpol ct18nlo, and the sampler still refuses x_max 1.0 there (1 + w_avg = -0.1517 at band 1, -1.303 at band 2, x = 0.955, Q2 = 167.3)
 
 #: The sentence those numbers are quoted in, written ONCE.
 B1_TOP_CELL_NOTE = (
     "both opt-in backends carry the CDKS camp's b1_d, a Q2 = 2.5 "
     "digitization with no Q2 evolution, and in the topmost default cell "
-    "(x = %.3f) b1/F1 reaches %.2f (cdks) resp. %.2f (li6-convolution) -- %.2f for cdks on the run surface, which reads that column as b1/F1 at 2.5 GeV2 since K1 (2026-11-17), still -- "
+    "(x = %.3f) b1/F1 reaches %.2f (cdks) resp. %.2f (li6-convolution) -- %.2f for cdks on the run surface, which reads that column as b1/F1 at 2.5 GeV2 since K1 (2026-11-17), and %.2f for li6-convolution, which reads its embedded deuteron's column so under the integral since the K1 (c) note (2026-11-19, ruled 2026-11-23), still -- "
     "past where the phi-averaged density 1 + w_avg stays positive, so "
     "InclusiveSampler refuses the run" % (
         B1_TOP_CELL_X, B1_TOP_CELL_B1_OVER_F1["cdks"],
-        B1_TOP_CELL_B1_OVER_F1["li6-convolution"], B1_TOP_CELL_B1_OVER_F1_K1["cdks"]))
+        B1_TOP_CELL_B1_OVER_F1["li6-convolution"], B1_TOP_CELL_B1_OVER_F1_K1["cdks"], B1_TOP_CELL_B1_OVER_F1_K1["li6-convolution"]))
 
 
 def _load_config_file(path):
@@ -539,7 +539,7 @@ def build_parser():
                         "against Q_d = +0.2859(3) "
                         "fm^2 -- the alpha-d D wave enters the closest "
                         "measured observable with the OPPOSITE sign to the "
-                        "deuteron's and nearly cancels it.  RUN 0 / 1 / 2 (x2 at --x-max 0.85, D7; K1 (2026-11-17), measured 2026-11-19: at 0.95 on cdks, still 0.85 on li6-convolution --b1-unpol ct18nlo) and "
+                        "deuteron's and nearly cancels it.  RUN 0 / 1 / 2 (x2 at --x-max 0.85, D7; K1 (2026-11-17), measured 2026-11-19: at 0.95 on cdks, still 0.85 on li6-convolution --b1-unpol ct18nlo -- K1 (c) note (2026-11-19, ruled 2026-11-23), measured 2026-11-24: at 0.95 on li6-convolution --b1-unpol ct18nlo too, 0.85 at --b1-ref-q2 0) and "
                         "quote the envelope; never quote one row alone.  "
                         "REFUSED with --b1-model miller (the band is not "
                         "applied to the published numbers, so recording it "
@@ -716,13 +716,13 @@ def build_parser():
                         "(1 + w_avg = -0.1302 at x = 0.955, Q2 = 167.3; K1 (2026-11-17): builds at 1.0 on the run surface); and "
                         "the mandatory band's x2 row (--b1-band-scale 2) "
                         "needs 0.85: refused at 0.95 and 0.9 (cell x = "
-                        "0.871, the rank-2 term alone; K1 (2026-11-17), measured 2026-11-19: on cdks the run surface builds it at 0.95, that refusal being the frozen table's, --b1-ref-q2 0; li6-convolution --b1-unpol ct18nlo still needs 0.85).  The sampler refuses "
+                        "0.871, the rank-2 term alone; K1 (2026-11-17), measured 2026-11-19: on cdks the run surface builds it at 0.95, that refusal being the frozen table's, --b1-ref-q2 0; li6-convolution --b1-unpol ct18nlo still needs 0.85 -- K1 (c) note (2026-11-19, ruled 2026-11-23), measured 2026-11-24: it builds at 0.95 and 0.9 too, the refusal being the frozen column's, --b1-ref-q2 0; li6-convolution's top-cell b1/F1 is %.2f on the run surface).  The sampler refuses "
                         "each by name and COMPUTES the cure; --unpol-sf toy "
                         "--pol-sf toy runs the two and --inclusive-b1 at 1.0 "
                         "and the x2 row at 0.95, as before D7"
                         % (B1_TOP_CELL_X, B1_TOP_CELL_B1_OVER_F1["cdks"],
                            B1_TOP_CELL_B1_OVER_F1["li6-convolution"], B1_TOP_CELL_B1_OVER_F1_K1["cdks"],
-                           B1_TOP_CELL_B1_OVER_F1["miller"], B1_TOP_CELL_B1_OVER_F1_K1["miller"]))
+                           B1_TOP_CELL_B1_OVER_F1["miller"], B1_TOP_CELL_B1_OVER_F1_K1["miller"], B1_TOP_CELL_B1_OVER_F1_K1["li6-convolution"]))
     p.add_argument("--coherent-f0", type=float, default=None)
     p.add_argument("--coherent-slope-b", type=float, default=None)
     p.add_argument("--coherent-amp", type=float, default=None)
@@ -790,7 +790,7 @@ def build_parser():
     p.add_argument("--npz", default=None, help="columnar .npz output file")
     p.add_argument("--hfs-npz", default=None,
                    help="polligen HFSSample .npz (needs --hadronize)")
-    p.add_argument("--quiet", action="store_true", default=None);  p.add_argument("--b1-ref-q2", type=float, default=None, metavar="GEV2", help="K1 (2026-11-17): the reference scale Q0^2 [GeV2] at which the digitized deuteron b1 table (the default miller; cdks) is read as the ratio b1/F1: b1(x, Q2) = b1_table(x) F1(x, Q2)/F1(x, Q0^2), with the kernel's own F1, b2 in step (and, on the deuteron, before the spin-1 confinement), so A_zz ~ b1/F1 does not depend on Q2 at fixed x.  Default %g (B1_REFERENCE_Q2: where Kumano's and CDKS's curves meet the HERMES data; inside the CT18NLO grid).  An approximation -- the literature's weight-function form -- not a derivation.  0 = the frozen table, the reading shipped until K1.  Read on --channel inclusive with --isotope 6Li or d at --b1-model miller / cdks, and on tagged-6Li-alpha with --inclusive-b1; elsewhere the default is labelled not-read and any other value REFUSED, as is a value outside the unpolarised grid's Q2 range (it would be read as the edge)" % _l.B1_REFERENCE_Q2)  # K1 (2026-11-17)
+    p.add_argument("--quiet", action="store_true", default=None);  p.add_argument("--b1-ref-q2", type=float, default=None, metavar="GEV2", help="K1 (2026-11-17): the reference scale Q0^2 [GeV2] at which the digitized deuteron b1 table (the default miller; cdks) is read as the ratio b1/F1: b1(x, Q2) = b1_table(x) F1(x, Q2)/F1(x, Q0^2), with the kernel's own F1, b2 in step (and, on the deuteron, before the spin-1 confinement), so A_zz ~ b1/F1 does not depend on Q2 at fixed x.  Default %g (B1_REFERENCE_Q2: where Kumano's and CDKS's curves meet the HERMES data; inside the CT18NLO grid).  An approximation -- the literature's weight-function form -- not a derivation.  0 = the frozen table, the reading shipped until K1.  Read on --channel inclusive with --isotope 6Li or d at --b1-model miller / cdks, and on tagged-6Li-alpha with --inclusive-b1; elsewhere the default is labelled not-read and any other value REFUSED, as is a value outside the unpolarised grid's Q2 range (it would be read as the edge).  K1 (c) note (2026-11-19, ruled 2026-11-23): also READ on --b1-model li6-convolution, where it is the scale at which the embedded deuteron's digitized CDKS column is read UNDER THE INTEGRAL, b1_d(z, Q0^2) F1_d(z, Q2)/F1_d(z, Q0^2) with the --b1-unpol backend's F1_d, zero on z >= 1 (at Q2 = Q0^2 the total b1 then moves by x0.9951 at x = 0.871 and x0.946 at 0.955 on ct18nlo, less than 2e-6 for x <= 0.7); that backend's b1/F1 does not become Q2-independent; 0 = the frozen column; checked against the --b1-unpol grid's Q2 range" % _l.B1_REFERENCE_Q2)  # K1 (2026-11-17); K1 (c) note (2026-11-19, ruled 2026-11-23)
     return p
 
 
@@ -1795,7 +1795,7 @@ def main(argv=None):
     # before A1 (0.811228 / 0.045 / 0.921947) and one made after can be told apart.
     pf = _l.inclusive_polarization_factors(p)["report"]; gc = _l.g1_positivity_clip(p)["report"]  # A3 (2026-11-03): meta["g1_clipped_rate_fraction"]
     if pf: say("  inclusive polarization factors: %s" % pf)
-    say("  g1 positivity clip (A3, |g1| <= F1 per nucleon): %s" % gc); bc = _l.b1_rank2_confinement(p); bc["applied"] and say("  b1 spin-1 domain (J1 note 2026-11-12, -3/2 F1 <= b1 <= 3 (F1 - |g1|), deuteron): %s" % bc["report"]); _l.b1_reference_q2_is_read(cfg) and say("  b1 reference scale (K1 2026-11-17, --b1-ref-q2): %s" % ("b1/F1 at Q0^2 = %g GeV2, b1 = b1_table F1(x, Q2)/F1(x, Q0^2)" % cfg.b1_reference_q2 if cfg.b1_reference_q2 > 0 else "0 -- the frozen table (the reading shipped until K1)"))  # meta["b1_clipped_rate_fraction"], absent where not applied; K1 (2026-11-17): meta["b1_reference_q2"]
+    say("  g1 positivity clip (A3, |g1| <= F1 per nucleon): %s" % gc); bc = _l.b1_rank2_confinement(p); bc["applied"] and say("  b1 spin-1 domain (J1 note 2026-11-12, -3/2 F1 <= b1 <= 3 (F1 - |g1|), deuteron): %s" % bc["report"]); _l.b1_reference_q2_is_read(cfg) and say("  b1 reference scale (K1 2026-11-17, --b1-ref-q2): %s" % (("li6-convolution's embedded deuteron column read under the integral at Q0^2 = %g GeV2, b1_d(z, Q0^2) F1_d(z, Q2)/F1_d(z, Q0^2) with the --b1-unpol F1_d, zero on z >= 1 (K1 (c) note 2026-11-19, ruled 2026-11-23)" % cfg.b1_reference_q2 if cfg.b1_reference_q2 > 0 else "0 -- the frozen embedded-deuteron column of li6-convolution (the reading shipped until the K1 (c) note)") if cfg.b1_model == _l.B1Model.Li6Convolution and cfg.channel == _l.PipelineChannel.Inclusive else "b1/F1 at Q0^2 = %g GeV2, b1 = b1_table F1(x, Q2)/F1(x, Q0^2)" % cfg.b1_reference_q2 if cfg.b1_reference_q2 > 0 else "0 -- the frozen table (the reading shipped until K1)"))  # meta["b1_clipped_rate_fraction"], absent where not applied; K1 (2026-11-17): meta["b1_reference_q2"]; K1 (c) note (2026-11-19, ruled 2026-11-23): the li6-convolution line
 
     # Events are only materialized when something needs the records: the HFS
     # exporter always, HepMC only when the T2 tier is on (regenerating a

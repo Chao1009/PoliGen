@@ -866,7 +866,7 @@ def test_end_to_end_the_tensor_observable_moves_and_the_rate_does_not():
     plan = lg.tensor_thirds_plan(0.0, 0.6)
     out = {}
     for u in ("toy", "mstw"):
-        p = _l.Pipeline(_unpol_cfg(u), plan)
+        p = _l.Pipeline(_unpol_cfg(u, b1_reference_q2=0.0), plan)  # K1 (c) note (2026-11-19, ruled 2026-11-23): the frozen column passed explicitly -- these pins are the 2026-09-04 measurement of --b1-unpol's scope
         out[u] = (np.asarray(p.dis_sampler.cell_xsec_pb),
                   np.asarray(p.sigma_per_category_pb()),
                   p.sigma_pb(), p.generate(1, True)["meta"]["b1_unpol"])
@@ -1393,10 +1393,10 @@ def test_k1_the_top_cell_on_the_run_surface():
     U = _l.make_lhapdf_unpol_sf(_l.UNPOL_SF_DEFAULT)
     P = _l.make_lhapdf_pol_sf(_l.POL_SF_DEFAULT)
     for name, want in cli.B1_TOP_CELL_B1_OVER_F1_K1.items():
-        model = {"cdks": _l.B1Model.Cdks, "miller": _l.B1Model.Miller}[name]
-        d = _l.default_inclusive_kernel(ion, model, unpol_sf=U, pol_sf=P,
+        model = {"cdks": _l.B1Model.Cdks, "miller": _l.B1Model.Miller, "li6-convolution": _l.B1Model.Li6Convolution}[name]  # K1 (c) note (2026-11-19, ruled 2026-11-23): li6-convolution reads it now
+        d = _l.default_inclusive_kernel(ion, model, unpol_sf=U, pol_sf=P, b1_unpol=U if name == "li6-convolution" else None,  # K1 (c) note: --b1-unpol ct18nlo, as the D7 recipe
                                         b1_reference_q2=_l.B1_REFERENCE_Q2).tables(
             cli.B1_TOP_CELL_X, cli.B1_TOP_CELL_Q2).as_dict()
         tol = 0.0005 if want >= 1.0 else 0.00005
         assert d["b1"] / d["f1"] == pytest.approx(want, abs=tol), (name, d["b1"] / d["f1"])
-    assert "7.99 for cdks on the run surface" in cli.B1_TOP_CELL_NOTE
+    assert "7.99 for cdks on the run surface" in cli.B1_TOP_CELL_NOTE; assert "and 3.60 for li6-convolution" in cli.B1_TOP_CELL_NOTE  # K1 (c) note (2026-11-19, ruled 2026-11-23)

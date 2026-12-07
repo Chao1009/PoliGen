@@ -310,3 +310,34 @@ and not this run's; it is listed for the author with the ruling.*
 otherwise unchanged (an option of the object, default 0; the run surface
 hands `--b1-ref-q2` to it; the kernel-level factor not applied as well; the
 same quadrature grid, the factor under the integrand).*
+
+**K1 (c) note (2026-12-07) — what phase P3 measured against the ruling of
+2026-11-23: one number of the ruling corrected, two things the ruling did not
+foresee decided.** *The supervisor's, under the author's K1, like the two
+notes above. Written after P3's numbers were seen; none of the three changes
+the reading.*
+
+1. *A number corrected. The ruling quotes the cost at Q² = 2.5 GeV² as
+   "below 1e−6 of the total b₁ for x ≤ 0.7". On the reading as ruled and
+   implemented — the 1.59 quadrature grid kept, the zero in the integrand —
+   P3 measures −1.3e−6 at x = 0.7 (−1.2e−6 on the CT18NLO-fed object) and
+   −4.9e−8 at x = 0.5; from x = 0.8 up the ruling's numbers stand (−2.7e−4,
+   −5.1e−3, −1.4e−2, −5.4e−2 at 0.8, 0.871, 0.9, 0.955). The ruling's
+   figure came from P2's script, which removes the strip by cutting the grid
+   at z = 1, another quadrature of the same integral; the difference is the
+   one trapezoid interval that straddles z = 1. The sentence should read
+   "below 2e−6 for x ≤ 0.7". Nothing in the three reasons uses it.*
+2. *The time price is accepted as measured. A run on `li6-convolution`
+   builds ×1.80 slower with the option on (38.6 s → 69.5 s for the sampler's
+   tables, once per run, not per event; ×2.70 before the memo within one
+   evaluation that P3's brief allowed; `--b1-ref-q2 0` costs what it did).
+   The brief asked for a report above ×1.5 and P3 reported. Not built
+   further: what would bring it down is a cache of F₁ᵈ(z, Q₀²) shared across
+   cells, new mutable state on a const object, for about fifteen seconds of
+   a run on an opt-in backend. It can be asked for.*
+3. *One label moved on runs that do not read the knob. The knob row's reason
+   on the 17 not-read runs of the A/B list ends with the list of places
+   where `--b1-ref-q2` is read; that list now names `li6-convolution`. The
+   brief expected those runs byte-identical and they are, in every array and
+   every event file; the sentence moved because it would otherwise be
+   false.*

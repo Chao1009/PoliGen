@@ -944,7 +944,7 @@ struct PipelineConfig {
   /// the band expresses; report 0 / 1 / 2 separately from the band.  Read
   /// ONLY by the `Li6Convolution` branch, so `validate()` refuses anything but
   /// 1.0 on `Miller` and `Cdks` -- same provenance rule as the band.
-  double b1_alpha_d_dwave_weight = 1.0;  double b1_reference_q2 = B1_REFERENCE_Q2;  ///< K1 (2026-11-17): `--b1-ref-q2` [GeV2], the reference scale at which a digitized deuteron b1 table (MillerB1 on 6Li and the deuteron, CdksB1 on 6Li, the struck deuteron of tagged-6Li-alpha under --inclusive-b1) is read as the ratio b1/F1 (`InclusiveKernel::Options::b1_reference_q2`); 0 = the frozen table (the pre-K1 reading).  Read where `b1_reference_q2_is_read`; elsewhere the default is accepted and labelled not-read and a moved value refused (A17)
+  double b1_alpha_d_dwave_weight = 1.0;  double b1_reference_q2 = B1_REFERENCE_Q2;  ///< K1 (2026-11-17): `--b1-ref-q2` [GeV2], the reference scale at which a digitized deuteron b1 table (MillerB1 on 6Li and the deuteron, CdksB1 on 6Li, the struck deuteron of tagged-6Li-alpha under --inclusive-b1) is read as the ratio b1/F1 (`InclusiveKernel::Options::b1_reference_q2`); 0 = the frozen table (the pre-K1 reading).  Read where `b1_reference_q2_is_read`; elsewhere the default is accepted and labelled not-read and a moved value refused (A17).  K1 (c) note (2026-11-19, ruled 2026-11-23): read on inclusive 6Li at b1_model = li6-convolution as well, where it is handed to `Li6ConvolutionOptions::deuteron_b1_reference_q2` -- the embedded deuteron's digitized CDKS column read under the integral as b1_d(z, Q0^2) F1_d(z, Q2)/F1_d(z, Q0^2) with the convolution's own F1_d (the --b1-unpol backend's), zero on z >= 1 (so the column's strip above z = 1 is dropped at Q0^2 too); there the kernel option stays 0 and the --b1-unpol grid's Q2 range is the one checked
   /// Which unpolarised backend the `Li6Convolution` b1 folds its F1 against
   /// (`B1UnpolSource` above; CLI `--b1-unpol`).  `Toy` stays the DEFAULT (D7
   /// left it; named under ct18nlo).  Read ONLY by the `Li6Convolution` branch of
@@ -1062,7 +1062,7 @@ std::shared_ptr<const InclusiveKernel> default_inclusive_kernel(
     std::shared_ptr<const UnpolSF> b1_unpol = nullptr,
     std::shared_ptr<const UnpolSF> unpol_sf = nullptr,
     std::shared_ptr<const PolSF> pol_sf = nullptr,
-    RSource r_source = RSource::Unset, double b1_transfer = LI6_B1_RANK2_TRANSFER, double b1_reference_q2 = 0.0);  // K1 (2026-11-17): `b1_reference_q2` -> `InclusiveKernel::Options::b1_reference_q2` on the Miller / Cdks / deuteron slot; 0 (the default: the class level and every factory call) = the frozen table; positive on `Li6Convolution` THROWS (it is not a digitized table)
+    RSource r_source = RSource::Unset, double b1_transfer = LI6_B1_RANK2_TRANSFER, double b1_reference_q2 = 0.0);  // K1 (2026-11-17): `b1_reference_q2` -> `InclusiveKernel::Options::b1_reference_q2` on the Miller / Cdks / deuteron slot; 0 (the default: the class level and every factory call) = the frozen table; positive on `Li6Convolution` THROWS (it is not a digitized table).  K1 (c) note (2026-11-19, ruled 2026-11-23): no longer -- on `Li6Convolution` the value goes to `Li6ConvolutionOptions::deuteron_b1_reference_q2` (the embedded deuteron's column under the integral) and the kernel option is 0 there; 0 (the default) is still the frozen column
 
 // ------------------------------------------- the 7Li rank-2 zero, out loud
 //
@@ -1919,7 +1919,7 @@ std::pair<std::string, std::string> sf_extrapolation(const Pipeline& p,
 // MillerB1 slot).  NOT li6-convolution (its alpha-d terms convolve F1 at the
 // running Q2; its embedded-deuteron and CG terms convolve the frozen CDKS
 // Q2 = 2.5 column -- recorded, not changed, phase_P1_b1_ratio.md), not 7Li,
-// not coherent, not the other tags.  0 = the frozen table, read as such.
+// not coherent, not the other tags.  0 = the frozen table, read as such.  K1 (c) note (2026-11-19, ruled 2026-11-23; the supervisor's rulings): li6-convolution READS it since, on 6Li -- the embedded deuteron's digitized column folded as b1_d(z, Q0^2) F1_d(z, Q2)/F1_d(z, Q0^2) with the convolution's own F1_d, zero on z >= 1, the kernel option 0 there (Li6ConvolutionOptions::deuteron_b1_reference_q2, b1_nuclear.hpp); --b1-ref-q2 0 = the frozen column.
 bool b1_reference_q2_is_read(const PipelineConfig& cfg);
 /// The value the run's kernels are built with: `cfg.b1_reference_q2` where
 /// read, 0 (the frozen table, i.e. nothing applied) elsewhere.

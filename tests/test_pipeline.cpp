@@ -2112,11 +2112,11 @@ TEST_CASE("K1: the b1 slot read as b1/F1 at a reference scale") {
     CHECK(k1.tables(x, q2).b2 == 2.0 * x * hi);
   }
   // the factory: a trailing b1_reference_q2 (0 by default) on Miller / Cdks / d;
-  // refused on li6-convolution
+  // refused on li6-convolution -- K1 (c) note (2026-11-19, ruled 2026-11-23): re-taken, no longer refused; the value goes to the convolution's embedded column and the kernel option stays 0 (tests/test_b1_nuclear.cpp T19)
   CHECK(default_inclusive_kernel(LI6(), B1Model::Miller, 1.0, 1.0, nullptr, nullptr, nullptr, RSource::Unset, LI6_B1_RANK2_TRANSFER, B1_REFERENCE_Q2)->b1_reference_q2() == B1_REFERENCE_Q2);
   CHECK(default_inclusive_kernel(LI6(), B1Model::Cdks, 1.0, 1.0, nullptr, nullptr, nullptr, RSource::Unset, LI6_B1_RANK2_TRANSFER, B1_REFERENCE_Q2)->b1_reference_q2() == B1_REFERENCE_Q2);
   CHECK(default_inclusive_kernel(DEUTERON(), B1Model::Miller, 1.0, 1.0, nullptr, nullptr, nullptr, RSource::Unset, LI6_B1_RANK2_TRANSFER, B1_REFERENCE_Q2)->b1_reference_q2() == B1_REFERENCE_Q2);
-  CHECK_THROWS_WITH_AS(default_inclusive_kernel(LI6(), B1Model::Li6Convolution, 1.0, 1.0, nullptr, nullptr, nullptr, RSource::Unset, LI6_B1_RANK2_TRANSFER, B1_REFERENCE_Q2), doctest::Contains("li6-convolution is refused"), std::runtime_error);
+  CHECK(default_inclusive_kernel(LI6(), B1Model::Li6Convolution, 1.0, 1.0, nullptr, nullptr, nullptr, RSource::Unset, LI6_B1_RANK2_TRANSFER, B1_REFERENCE_Q2)->b1_reference_q2() == 0.0);  // K1 (c) note (2026-11-19, ruled 2026-11-23): re-taken (was CHECK_THROWS_WITH_AS ... "li6-convolution is refused")
   // the run surface: the default reads 2.5 on inclusive 6Li / d, 0 on coherent;
   // the frozen table on request; tagged-6Li-alpha with --inclusive-b1
   CHECK(PipelineConfig().b1_reference_q2 == B1_REFERENCE_Q2);
@@ -2155,7 +2155,7 @@ TEST_CASE("K1: the b1 slot read as b1/F1 at a reference scale") {
     cc.b1_reference_q2 = 10.0; refused(cc, "not read on channel coherent-6Li");
     PipelineConfig cv = toy_config(); cv.n_events = 10; cv.b1_model = B1Model::Li6Convolution;
     CHECK_NOTHROW(cv.validate());
-    cv.b1_reference_q2 = 0.0; refused(cv, "not read at b1_model = li6-convolution");
+    cv.b1_reference_q2 = 0.0; CHECK_NOTHROW(cv.validate()); CHECK(b1_reference_q2_is_read(cv));  // K1 (c) note (2026-11-19, ruled 2026-11-23): re-taken -- READ on li6-convolution now, 0 = the frozen column (was refused(cv, "not read at b1_model = li6-convolution"))
     PipelineConfig ok = toy_config(); ok.n_events = 10; ok.b1_reference_q2 = 0.0;
     CHECK_NOTHROW(ok.validate());                                         // the frozen table, read
     ok.b1_reference_q2 = 1.0;

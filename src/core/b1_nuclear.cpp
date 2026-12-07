@@ -600,7 +600,7 @@ Li6ConvolutionB1::Li6ConvolutionB1()
     : Li6ConvolutionB1(Li6ConvolutionOptions()) {}
 
 Li6ConvolutionB1::Li6ConvolutionB1(Li6ConvolutionOptions opt)
-    : opt_(std::move(opt)) {
+    : opt_(std::move(opt)) {  if (!std::isfinite(opt_.deuteron_b1_reference_q2) || opt_.deuteron_b1_reference_q2 < 0.0) throw std::runtime_error("Li6ConvolutionB1: Li6ConvolutionOptions::deuteron_b1_reference_q2 = " + std::to_string(opt_.deuteron_b1_reference_q2) + " GeV2 -- must be finite and >= 0 (0 = the frozen embedded-deuteron column; K1 (c) note, 2026-11-19, ruled 2026-11-23)");  // K1 (c) note (2026-11-19, ruled 2026-11-23)
   auto waves = li6_alpha_d_partial_waves();
   w0_ = waves.first;
   w2_ = waves.second;
@@ -692,13 +692,13 @@ const LightConeDensities& Li6ConvolutionB1::dens_a(double x, double q2) const {
 Li6ConvolutionB1::Terms Li6ConvolutionB1::terms(double x, double q2) const {
   const LightConeDensities& d = dens_d(x, q2);
   const LightConeDensities& a = dens_a(x, q2);
-  const auto b1d = [&](double xp) { return b1_d_->b1(xp, q2, 0.0); };
+  std::vector<std::pair<double, double>> k1_memo;  std::size_t k1_i = 0;  bool k1_replay = false;  const auto b1d = [&](double xp) { if (opt_.deuteron_b1_reference_q2 == 0.0) return b1_d_folded(xp, q2); if (!k1_replay) { const double v = b1_d_folded(xp, q2); k1_memo.emplace_back(xp, v); return v; } const std::size_t i = k1_i++; return (i < k1_memo.size() && k1_memo[i].first == xp) ? k1_memo[i].second : b1_d_folded(xp, q2); };  // K1 (c) note (2026-11-19, ruled 2026-11-23): the column read through the option (off = b1_d_->b1(xp, q2, 0.0), bit for bit, no memo); the S and CG terms below, same grid, the zero on z >= 1 in the integrand.  On: the S fold records (z, column) and the CG fold, on the SAME z grid (same densities, x, b1_d_x_max_ and n), replays it -- the values ARE b1_d_folded's (a z that does not match is evaluated directly); memoised within this one call only (phase P3, N5: the scaled column costs two F1_d per point)
   const auto f1d = [&](double xp) { return f1_d_(xp, q2); };
   const auto f1a = [&](double xp) { return f1_alpha_(xp, q2); };
   Terms t{};
   t.s = LI6_B1_PER_NUCLEON * opt_.w_embedded_s
         * d.convolve([&d](double y) { return d.f_s(y); }, b1d, x,
-                     b1_d_x_max_);
+                     b1_d_x_max_);  k1_replay = true;  // K1 (c) note (2026-11-19, ruled 2026-11-23): the CG fold below replays the S fold's column
   // w_CG = 1/10 EXACTLY: <P_zz>_{L=2} = sum CG^2 P_zz(m_S) = +1/10 (design
   // 1.4), so the D wave transfers a TENTH of the deuteron's tensor
   // polarization.  `w_cg_dwave` is a knob ON TOP of that exact factor.
@@ -764,7 +764,7 @@ double Li6ConvolutionB1::b1_cg_dwave_p2_remainder(double x, double q2,
   // - (3/4)(4/21) P2 + 1/10.  The 1/10 is term (3); these two are what the
   // angular average drops (design 1.5 truncation item 1).
   const LightConeDensities& d = dens_d(x, q2);
-  const auto b1d = [&](double xp) { return b1_d_->b1(xp, q2, 0.0); };
+  const auto b1d = [&](double xp) { return b1_d_folded(xp, q2); };  // K1 (c) note (2026-11-19, ruled 2026-11-23): scaled alike
   return band_ * LI6_B1_PER_NUCLEON * opt_.w_cg_dwave * (-1.0 / 7.0)
          * d.convolve([&d](double y) { return d.f_d_p2(y); }, b1d, x,
                       b1_d_x_max_);
@@ -773,7 +773,7 @@ double Li6ConvolutionB1::b1_cg_dwave_p2_remainder(double x, double q2,
 double Li6ConvolutionB1::b1_cg_dwave_p4_remainder(double x, double q2,
                                                   double) const {
   const LightConeDensities& d = dens_d(x, q2);
-  const auto b1d = [&](double xp) { return b1_d_->b1(xp, q2, 0.0); };
+  const auto b1d = [&](double xp) { return b1_d_folded(xp, q2); };  // K1 (c) note (2026-11-19, ruled 2026-11-23): scaled alike
   return band_ * LI6_B1_PER_NUCLEON * opt_.w_cg_dwave * (54.0 / 35.0)
          * d.convolve([&d](double y) { return d.f_d_p4(y); }, b1d, x,
                       b1_d_x_max_);
@@ -935,6 +935,37 @@ AlphaTQuadrupole li7_alpha_t_quadrupole(double vmc_mc_sigma, double r_max_fm,
     throw std::runtime_error("li7_alpha_t_quadrupole: no VMC wave");
   }
   return alpha_t_quadrupole(*c.waves[0].vmc, r_max_fm, n_r, n_k);
+}
+
+// ------------------------------- Li6ConvolutionB1: the embedded column under K1
+// K1 (c) note (2026-11-19), as ruled by the K1 (c) note (2026-11-23) -- the
+// SUPERVISOR's rulings under the AUTHOR's decision K1
+// (docs/open_items/run_2026-11-17/DECISIONS.md).  With
+// `Li6ConvolutionOptions::deuteron_b1_reference_q2` = Q0^2 > 0 the embedded
+// deuteron's column is read, at the folded argument z, as
+//   b1_d(z, Q2) = b1_d(z, Q0^2) * [F1_d(z, Q2) / F1_d(z, Q0^2)]  where F1_d(z, Q0^2) > 0,
+//   b1_d(z, Q2) = 0                                               where F1_d(z, Q0^2) <= 0,
+// F1_d = `f1_d_`, this object's own per-nucleon deuteron F1 (CDKS Eq. (22) on
+// F2_d/2), which is exactly 0 for z >= 1 -- so the column's strip
+// 1 <= z <= 1.59 is dropped at every Q2, Q0^2 included (the ruling of
+// 2026-11-23).  The bracket is computed FIRST and the column multiplied by
+// it, so at Q2 = Q0^2 the factor is exactly 1.0 and a z < 1 point is bit for
+// bit the frozen one.  The column is evaluated at Q0^2 (the default
+// `RawCdksB1` ignores Q2; an injected Q2-dependent column is read as its
+// Q0^2 curve, "a table at the reference scale").  The zero is in the
+// integrand, not in the limits: `convolve` keeps `b1_d_x_max_`, the same grid.
+// No guard: a non-finite F1_d propagates (the zero rule is `<= 0`, as written).
+double Li6ConvolutionB1::b1_d_folded(double z, double q2) const {
+  const double q0 = opt_.deuteron_b1_reference_q2;
+  if (q0 == 0.0) return b1_d_->b1(z, q2, 0.0);  // the frozen column, the class level
+  const double f0 = f1_d_(z, q0);
+  if (f0 <= 0.0) return 0.0;
+  const double factor = f1_d_(z, q2) / f0;
+  return b1_d_->b1(z, q0, 0.0) * factor;
+}
+
+double Li6ConvolutionB1::deuteron_b1_reference_q2() const {
+  return opt_.deuteron_b1_reference_q2;
 }
 
 }  // namespace lipolgen

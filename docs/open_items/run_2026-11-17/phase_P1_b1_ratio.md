@@ -203,7 +203,7 @@ default `Pipeline`'s own, asserted bit for bit at the six bins in a new test);
 the confinement binds at no bin (the confined b₁ equals the unconfined one).
 The row's rule, tolerances and other configurations are untouched
 (`miller_x1` stays twice the frozen table). Per bin (the three bins below the
-grid floor read CT18NLO's frozen-edge F₂; their factor is < 1 through R(Q²)):
+grid floor read CT18NLO's frozen-edge F₂; their factor is < 1 through R(Q²) *— K1 (2026-11-17) V/F (2026-12-07), PHYSICS-3, a correction: not through R(Q²); nothing evolves below the floor, and the factor is CT18NLO's F₂ between the grid floor 1.677 and 2.5 GeV², 0.853 / 0.909 / 0.955, times 0.994 / 0.996 / 0.998 from R (verified 2026-12-07; `DECISIONS.md`, the K1 notes of 2026-12-07, item 4; the factors, pulls and χ² below stand)*):
 
 | x | ⟨Q²⟩ | F₁(x, ⟨Q²⟩)/F₁(x, 2.5) | b₁ frozen → K1 | pull b₁ | pull A_zz (shipped F₁ᵈ) |
 |---|---|---|---|---|---|

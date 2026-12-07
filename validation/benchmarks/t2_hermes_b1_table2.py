@@ -214,11 +214,11 @@ def build_models():
 # default deuteron run now reads MillerB1() as the ratio b1/F1 at Q0^2 =
 # B1_REFERENCE_Q2 = 2.5 GeV2: b1(x, Q2) = MillerB1(x) F1(x, Q2)/F1(x, Q0^2), the
 # kernel's own F1, then the J1 note's confinement.  By convention 8 the headline is
-# the b1 a default run carries, so since K1 `miller_shipped` is taken from the
+# the b1 a default run carries (K1 (2026-11-17) V/F (2026-12-07), PHYSICS-6: the default run's kernel evaluated at each bin's <Q2> -- bin 1, <Q2> = 0.51 GeV2, is below every default window, whose lowest cell is at 1.054 GeV2), so since K1 `miller_shipped` is taken from the
 # RUN-SURFACE kernel itself (`shipped_inclusive_kernel(deuteron(),
 # b1_reference_q2=B1_REFERENCE_Q2)`, asserted equal to the default Pipeline's own
 # kernel at the six bins in test_bench_spin_deuteron.py) at each bin's (<x>, <Q2>);
-# below the grid floor its F1 is the frozen edge's (D7).  The row's rule, its
+# below the grid floor its F1 is the frozen edge's (D7) (K1 (2026-11-17) V/F (2026-12-07), PHYSICS-3: so nothing evolves below the floor, and the K1 factor of the three bins there is CT18NLO's F2 between the floor 1.677 and 2.5 GeV2, 0.853 / 0.909 / 0.955, times 0.994 / 0.996 / 0.998 from R -- not "through R(Q2)" as phase_P1_b1_ratio.md M8 had it; DECISIONS.md, the K1 notes of 2026-12-07, item 4).  The row's rule, its
 # tolerances and the other configurations are untouched (`miller_x1` stays twice
 # the frozen table: registry row 2's normalisation option of the table, not a
 # run).  The frozen-table reading shipped until K1 is kept as ONE RECORDED sub-row

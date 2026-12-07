@@ -5176,7 +5176,7 @@ static void bind_io(py::module_& m) {
   m.attr("POL_SF_DEFAULT") = POL_SF_DEFAULT;
   m.def("toy_config", &toy_config,
         "PipelineConfig() with unpol_sf = Toy and pol_sf = Toy NAMED -- the "
-        "pre-D7 default, bit for bit, and the path that needs no LHAPDF data.");
+        "pre-D7 default, bit for bit (with b1_reference_q2 = 0 only: this config carries B1_REFERENCE_Q2 and ToyF2's F1 evolves, so K1 moves the toy pair's rank-2 numbers too), and the path that needs no LHAPDF data.");  // K1 (2026-11-17) V/F (2026-12-07), PHYSICS-1: the clause of pipeline.hpp's toy_config doc (docs/open_items/run_2026-11-17/phase_P1_b1_ratio.md M9); was "pre-D7 default, bit for bit, and the path ..."
   m.def("grid_sf_filler_installed", [] { return grid_sf_filler() != nullptr; },
         "True when this process's Pipelines attach the shipped grid backends "
         "themselves (the LHAPDF tier's filler, installed at import).");

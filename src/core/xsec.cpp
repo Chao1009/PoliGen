@@ -340,7 +340,7 @@ double InclusiveKernel::dsigma(double x, double q2, double phi, double s,
 // Q0^2 = `Options::b1_reference_q2`.  1 where the option is off (0, the
 // frozen table); 0 where F1(x, Q0^2) <= 0 (K1 (g): the only point of the
 // domain there).  At Q2 = Q0^2 the two F1 are the same call, so the factor is
-// exactly 1 and every rank-2 number is the frozen one.
+// exactly 1 and every rank-2 number is the frozen one.  K1 (2026-11-17) V/F (2026-12-07), CODE-2: a NaN F1(x, Q0^2) gives 0 here (`f1_ref > 0.0` is false), where the convolution's `Li6ConvolutionB1::b1_d_folded` (b1_nuclear.cpp) lets a NaN F1_d(z, Q0^2) propagate -- the two spellings of rule (g) differ on a NaN F1 at Q0^2; unreachable on the shipped backends (verification, 2026-12-07: 24 000 points of the F1 those backends give, ToyF2 / CT18NLO / MSTW, none non-finite); no code change.
 double InclusiveKernel::b1_reference_factor(double x, double f1) const {
   if (!(b1_ref_q2_ > 0.0)) return 1.0;
   const double f1_ref = nf2_.f1a(x, b1_ref_q2_) / static_cast<double>(ion_.A);

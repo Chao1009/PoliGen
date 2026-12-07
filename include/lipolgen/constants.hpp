@@ -175,8 +175,8 @@ inline constexpr double kPi = 3.14159265358979323846;
 /// author's decision; the scale is the supervisor's choice (a) under it): the
 /// reference scale Q0^2 [GeV2] at which the run surface reads a digitized
 /// deuteron b1 table (MillerB1, CdksB1) as the ratio b1/F1,
-/// b1(x, Q2) = b1_table(x) F1(x, Q2) / F1(x, Q0^2), so A_zz ~ b1/F1 does not
-/// depend on Q2 at fixed x.  2.5 GeV2: where Kumano's weight-function fit
+/// b1(x, Q2) = b1_table(x) F1(x, Q2) / F1(x, Q0^2), so b1/F1 (the leading-order A_zz) does not
+/// depend on Q2 at fixed x (K1 (2026-11-17) V/F (2026-12-07), PHYSICS-2: the generated tensor asymmetry still moves with Q2 through R, because b2 = 2x b1 stands against F2 = 2x F1 (1 + R) -- x1.15 between Q2 = 10 and 1897 GeV2 with the default toy R, at every x (the frozen table: x2.68 at x = 0.7 on the deuteron); below 1 % through y; docs/open_items/run_2026-11-17/DECISIONS.md, the K1 notes of 2026-12-07, item 1).  2.5 GeV2: where Kumano's weight-function fit
 /// (PRD 82, 017501: "about the average Q2 of the HERMES measurements") and
 /// CDKS's curve meet the HERMES data; inside the shipped CT18NLO grid (floor
 /// 1.677 GeV2).  An approximation, not a derivation (b1 and F1 need not evolve

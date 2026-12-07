@@ -95,7 +95,7 @@ Args parse(int argc, char** argv) {
 
 /// The kernel each isotope is generated with -- since D7 (2026-10-27) on the
 /// SHIPPED grids, CT18NLO F2 and NNPDFpol1.1 g1: 6Li carries the Miller b1
-/// through the rank-2 embedded-deuteron transfer plus a discovery-scale Delta;
+/// through the rank-2 embedded-deuteron transfer plus a discovery-scale Delta (K1 (2026-11-17) V/F (2026-12-07), CODE-3: the FROZEN table -- K1 (d), class level, `Options::b1_reference_q2` left at 0 -- i.e. the rank-2 sector of `lipolgen-run --b1-ref-q2 0`, not of a default run, which reads b1/F1 at 2.5 GeV2);
 /// 7Li has no published rank-2 input (its tensor slots stay identically zero).
 std::shared_ptr<const InclusiveKernel> make_kernel(const Ion& ion) {
   InclusiveKernel::Options opt; opt.f2_source = make_lhapdf_unpol_sf(UNPOL_SF_DEFAULT); opt.g1_model = make_lhapdf_pol_sf(POL_SF_DEFAULT);

@@ -341,3 +341,99 @@ the reading.*
    brief expected those runs byte-identical and they are, in every array and
    every event file; the sentence moved because it would otherwise be
    false.*
+
+**K1 notes (2026-12-07, after verification) — what the two reviews of the
+implemented tree found false or overstated in this file, corrected; and the
+supervisor's disposition of what they found elsewhere.** *The supervisor's,
+like every note above; K1 itself is the author's and is not changed by any
+line here. Two read-only lenses reviewed `f104682..45fee62`, one skeptic per
+lens re-derived each finding (twelve findings and eight additions; none a
+wrong number or a wrong default run; `phase_V_verification.md` carries the
+table). The text above is left as it was written; these are its
+corrections.*
+
+1. *K1's headline, "so that A_zz ∝ b₁/F₁ does not depend on Q² at fixed x",
+   is true of the ratio b₁/F₁ — the leading-order A_zz — to 2.2e−16. It is
+   not true of the asymmetry a run generates. The kernel's b₂ is 2x·b₁ (the
+   tensor Callan–Gross point, the default since before this run and what
+   detail (f) kept), while its F₂ is 2xF₁(1 + R): at small y the generated
+   tensor asymmetry is −(2/3)(b₁/F₁)/(1 + R(Q²)), and R is by default the
+   toy R = 0.18/(1 + Q²/50), the same at every x. Measured in verification
+   on the default deuteron kernel at x = 0.7 (configuration 1): −2.177e−2
+   at Q² = 10 GeV², −2.497e−2 at 1897 GeV² — ×1.147, at every x tried, on
+   both ions; the frozen table moves ×2.68 over the same range; the
+   dependence on y is below 1 %. So K1 removes the table's missing scale
+   and leaves R's. The recommendation the author accepted said "a
+   scale-independent A_zz" without this qualifier: the supervisor's
+   omission. Phase F says it wherever the knob is read. A b₂ that follows
+   F₂ (b₂ = 2x(1 + R) b₁, i.e. b₂/b₁ = F₂/F₁) would make the generated
+   asymmetry −(2/3) b₁/F₁ at every y and Q²; it is a new default that raises
+   every rank-2 rate by up to the factor 1 + R (15 % at Q² = 10 GeV² with
+   the default R), and it is the author's to decide.*
+2. *The answer to "is it physics-based?", point 2, overstated its sources.
+   "What both published deuteron descriptions do" should read "modelled on
+   the two published descriptions, and carried further than either". Kumano
+   (arXiv:1005.4524, Eq. (4)) writes δ_T q_v = δ_T w(x) q_v and δ_T q̄ =
+   α_q̄ δ_T w(x) q̄ — the antiquarks carry their own constant (3.20 in his
+   second set), which the quotation above dropped — at ONE scale: "ignoring
+   the scaling violation" means his curve at 2.5 GeV² is compared with every
+   HERMES bin, which over that range is the frozen reading, not a ratio held
+   fixed while F₁ evolves. Cosyn, Dong, Kumano and Sargsian's Eq. (16) folds
+   F₁ᴺ at the running Q² with a Q²-independent δ_T f(y): b₁ takes its Q²
+   dependence from F₁ᴺ, as said, but b₁/F₁ is not constant there, and there
+   is no weight function in it. K1 is Kumano's form with α_q̄ = 1, applied
+   to the structure functions and carried across scales — an extension
+   neither paper makes. The one-line answer stands as given: yes in what it
+   removes, an approximation in what it puts in its place, not a
+   derivation; "the literature's own" should read "modelled on the
+   literature's".*
+3. *K1's "Why" calls the frozen table "the cause of every high-x rank-2
+   violation run 2026-11-10 met". On the deuteron's top row it is not the
+   whole cause: at x = 0.955 the Miller table is above the bound at Q₀²
+   itself (unconfined b₁/F₁ 0.544 against 0.2592), so the confinement still
+   binds on 15 / 24 / 24 cells under K1 (40 / 59 / 59 before), and there K1
+   changes no generated number. Phase P1's record says so in its open
+   points; the sentence here did not.*
+4. *"What changes" says the HERMES headline is "the b₁ a default deuteron
+   run carries at each bin's ⟨Q²⟩". It is the default run's kernel
+   evaluated at each bin's ⟨Q²⟩: the first bin (0.51 GeV²) is below every
+   default window (lowest cell 1.054 GeV²). And the three bins below the
+   grid floor (1.677 GeV²) take their factor from CT18NLO's F₂ between the
+   floor and 2.5 GeV² (0.853, 0.909, 0.955) times a small factor from R
+   (0.994, 0.996, 0.998) — not "through R(Q²)", as phase P1's record has
+   it; nothing evolves below the floor. The row's numbers and its status are
+   as recorded.*
+5. *The cause given in the K1 (c) note of 2026-12-07, item 1, is wrong. The
+   ruling's "below 1e−6 for x ≤ 0.7" was not another quadrature: the script
+   it was read from prints four decimals, and "0.0000" was read as "below
+   1e−6". Cutting the grid at z = 1 gives −1.38e−6 at x = 0.7, more than the
+   implemented reading's −1.32e−6, not less. The corrected bound, below
+   2e−6, stands; so does everything else in that note.*
+6. *The CLI's pre-flight for `cdks` and `li6-convolution` above `--x-max`
+   0.95 (CODE-1). It refuses on the model and the window alone, and says
+   the sampler would refuse the run. Since phase P3 that reason is false
+   for `li6-convolution` on `--unpol-sf toy` (the toy pair at band 1; toy
+   with `--b1-unpol ct18nlo` at bands 1 and 2), where the sampler builds at
+   `--x-max` 1.0; phase P3's record claimed the check for "bands 1 and 2"
+   after running it on the shipped grids only. Ruled: the pre-flight's
+   behaviour stays (a refusal, no number), its message and the documents
+   say for which backends the reason holds, and the record is corrected.
+   Whether the pre-flight should give way to the sampler's own computed
+   refusal is listed for the author.*
+7. *Applied in phase F as wording: the toy pair's "bit for bit" in five
+   places (true only with `--b1-ref-q2 0`; seven in the end — the worker's
+   sweep found the Python docstring of `toy_config` and row 14 of
+   `docs/OPEN_ITEMS_SOLUTIONS.md` carrying the same sentence, accepted); the
+   build time on
+   `li6-convolution` said where the knob is described; the sampler's
+   refusal message, which named 0.85 and 0.95 for one model in one
+   sentence; the example program's kernel and the helper's docstring. Not
+   applied, with the reason: the two spellings of rule (g) differ on a NaN
+   F₁ (zero in the kernel, NaN in the convolution) — unreachable on every
+   shipped backend, 24,000 points tried, a comment only; the step that the
+   zero on z ≥ 1 puts under a fixed trapezoid costs up to 2.4e−4 of the
+   embedded-S term at x = 0.955 (0.4 % of the cut's own effect) — recorded,
+   the grid unchanged, as the ruling of 2026-11-23 wrote; `validate()`
+   alone accepts a reference scale outside a grid that is not attached yet,
+   and the pipeline then refuses it — the rule D7 set for every grid
+   check.*

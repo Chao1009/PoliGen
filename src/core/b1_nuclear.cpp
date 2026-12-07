@@ -954,7 +954,7 @@ AlphaTQuadrupole li7_alpha_t_quadrupole(double vmc_mc_sigma, double r_max_fm,
 // `RawCdksB1` ignores Q2; an injected Q2-dependent column is read as its
 // Q0^2 curve, "a table at the reference scale").  The zero is in the
 // integrand, not in the limits: `convolve` keeps `b1_d_x_max_`, the same grid.
-// No guard: a non-finite F1_d propagates (the zero rule is `<= 0`, as written).
+// No guard: a non-finite F1_d propagates (the zero rule is `<= 0`, as written).  K1 (c) note V/F (2026-12-07), CODE-2: so a NaN F1_d(z, Q0^2) gives NaN here, where `InclusiveKernel::b1_reference_factor` (xsec.cpp) gives 0 for a NaN F1(x, Q0^2) -- the two spellings of rule (g) differ on a NaN F1 at Q0^2; unreachable on the shipped backends (24 000 points tried in verification on 2026-12-07, ToyF2 / CT18NLO / MSTW, none non-finite); no code change.
 double Li6ConvolutionB1::b1_d_folded(double z, double q2) const {
   const double q0 = opt_.deuteron_b1_reference_q2;
   if (q0 == 0.0) return b1_d_->b1(z, q2, 0.0);  // the frozen column, the class level

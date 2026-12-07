@@ -109,7 +109,7 @@ strip by cutting the quadrature at z = 1 (`deuteron_b1_x_max = 1.0`, another
 grid), while the ruling's reading keeps the 1.59 grid and puts the zero in
 the integrand, so the trapezoid's interval that straddles z = 1 loses its
 upper half as well (P2's own N1 table has "1 − 1.4e−6" there on the CT18NLO
-object). A 1e−6 effect either way; the documents quote this table.
+object). A 1e−6 effect either way; the documents quote this table. *K1 (c) note V/F (2026-12-07), PHYSICS-4, a correction: the cause given in this paragraph is wrong. `zge1.py` printed its shares to four decimals, and its "0.0000" at x ≤ 0.7 was read as "below 1e−6"; cutting the grid at z = 1 gives −1.38e−6 at x = 0.7 on ToyF₂, more than the implemented reading's −1.32e−6, not less; P2's "1 − 1.4e−6" and "1 − 1e−6" are ratios of 7-digit prints and support nothing. The bound "below 2e−6 for x ≤ 0.7" and this table stand (`DECISIONS.md`, the K1 notes of 2026-12-07, item 5).*
 
 ### N1c — the factor F₁ᵈ(z, Q²)/F₁ᵈ(z, 2.5) itself near the edge
 
@@ -192,7 +192,7 @@ band 2 refused, **−1.303** (rank-2 −2.303), 24 cells. Frozen (`--b1-ref-q2
 315.3, −0.005282), 42 cells. So the CLI pre-flight's refusal of
 `li6-convolution` at x_max > 0.95 is still true of the run surface at bands
 1 and 2; its sentence now carries the run-surface number (3.60) beside the
-frozen 42.85 (§1 "Labels").
+frozen 42.85 (§1 "Labels"). *K1 (c) note V/F (2026-12-07), CODE-1, a correction: this check was run on `--b1-unpol ct18nlo` only, so "the run surface at bands 1 and 2" holds on the shipped `--unpol-sf` (ct18nlo), on mstw, on `cdks` and at `--b1-ref-q2 0`; on `--unpol-sf toy` the sampler builds at 1.0 — the toy pair at band 1 (configs 0, 1, 2), toy with `--b1-unpol ct18nlo` at bands 1 and 2 — measured in verification on 2026-12-07 (the table in `phase_V_verification.md` §2, two of its rows re-taken by phase F); the pre-flight refuses them all the same (`DECISIONS.md`, the K1 notes of 2026-12-07, item 6).*
 
 ### N2 — the band rows on runs, pre → post
 
@@ -219,7 +219,7 @@ So **the band's ×2 row on `li6-convolution --b1-unpol ct18nlo` now builds
 at `--x-max` 0.95 (and 0.9)**, as `cdks` does since K1 and the toy pair
 always did; nothing builds at 1.0 — the CLI pre-flight refuses all nine, and
 for bands 1 and 2 the sampler would too (N1d: 1 + w_avg = −0.1517 / −1.303
-at x = 0.955; at band 0 the sampler would build, as before this phase). The
+at x = 0.955; at band 0 the sampler would build, as before this phase) *(K1 (c) note V/F (2026-12-07), CODE-1, a correction: "for bands 1 and 2 the sampler would too" is true of the `--b1-unpol ct18nlo` rows only — of the toy-pair rows the sampler builds band 1 at 1.0 since this phase and refuses band 2 (1 + w_avg = −0.898), measured in verification on 2026-12-07; N1d's dated clause)*. The
 spin-blind σ_pb is unchanged in every run. File by file (`ab_compare.py
 n2/pre n2/post`): the **9 `cdks` npz and HepMC3 files byte-identical** (arrays
 and meta); on the 16 `li6-convolution` runs that built before and after, the
@@ -401,7 +401,7 @@ are `b1_d_folded`'s: T19 checks S and CG equal, bit for bit, a direct
   embedded deuteron's column so under the integral since the K1 (c) note
   (2026-11-19, ruled 2026-11-23)" — the pre-flight still refuses
   `li6-convolution` (and `cdks`) at x_max > 0.95, and for bands 1 and 2 that
-  is true of the run surface (N1d's sampler check). At band 0 the sampler
+  is true of the run surface (N1d's sampler check) *(K1 (c) note V/F (2026-12-07), CODE-1, a correction: on the shipped `--unpol-sf`, mstw, `cdks` and `--b1-ref-q2 0` only; on `--unpol-sf toy` `li6-convolution` builds at 1.0 — N1d's dated clause; the note now says so, the check unchanged)*. At band 0 the sampler
   would build at 1.0 (b₁ ≡ 0), and the pre-flight refuses it on both models,
   as it did before this phase — unchanged and recorded (§5).
 - The sampler's refusal message: "the mandatory b1 band's x2 row needs about
@@ -509,7 +509,7 @@ Nothing was loosened; nothing added to `ASOF_READ_BY_HAND`. No pin of
   byte-identical in exits, 69 npz array sets and 75 HepMC3 files; 17
   not-read runs move in one knob-row `reason` (the enumeration).
 - **The sampler at x_max 1.0** with the pre-flight bypassed (N1d): the
-  pre-flight's refusal at bands 1 and 2 is still true of the run surface.
+  pre-flight's refusal at bands 1 and 2 is still true of the run surface *(K1 (c) note V/F (2026-12-07), CODE-1, a correction: checked on `--b1-unpol ct18nlo` only; on `--unpol-sf toy` the sampler builds at 1.0 — N1d's dated clause)*.
 - **The CLI.** `lipolgen-run --help` exit 0 after the help edits; the banner
   at 2.5 and at 0 pinned (`test_k1_note_the_cli_banner_on_li6_convolution`).
 
@@ -571,7 +571,7 @@ the block `docs/USAGE.md` 163–533, cited by `docs/PHYSICS_CHANNELS.md`'s row
 block: the band multiplies the whole b₁ (still so — `banded()` keeps the
 option, T19), the scale-2 row is bit for bit 2× the scale-1 row (still so),
 both camps need `--x-max` 0.95 because the top cell x = 0.955 violates the
-positivity check (still so on the run surface at bands 1 and 2, N1d) — so
+positivity check (still so on the run surface at bands 1 and 2, N1d *— K1 (c) note V/F (2026-12-07), CODE-1: on the shipped `--unpol-sf`; not on `--unpol-sf toy`, N1d's dated clause*) — so
 the fingerprint was re-recorded (`--record-ranges`: 218 written, 0 new,
 1 changed, 0 dropped; `validation/physics_channels_ranges.json` one line)
 and part C re-run: 188 passed.
@@ -601,13 +601,13 @@ pixels) — all restored with `git checkout`, as RULES.md allows.
    (CT18NLO), not "below 1e−6" as the ruling quotes from `zge1.py`: that
    script cuts the grid at z = 1, the ruling's reading keeps the 1.59 grid
    with the zero in the integrand (the straddling trapezoid interval). The
-   documents quote this record's table.
+   documents quote this record's table. *K1 (c) note V/F (2026-12-07), PHYSICS-4: the cause is wrong — "0.0000" in `zge1.py`'s four-decimal print was read as "below 1e−6", and the grid cut gives −1.38e−6 at x = 0.7, more than the implemented −1.32e−6; the bound "below 2e−6" stands (N1b's dated clause).*
 3. **N4's one difference**: the knob row `b1_reference_q2`'s `reason` on
    the 17 not-read A/B runs (the closing enumeration of where the knob is
    read now names `li6-convolution`); the brief expected byte-identity.
 4. **The CLI pre-flight at `--x-max` 1.0, band 0** refuses `li6-convolution`
    and `cdks` runs the sampler would build (b₁ ≡ 0) — as before this phase,
-   unchanged; at bands 1 and 2 its refusal is true (N1d).
+   unchanged; at bands 1 and 2 its refusal is true (N1d) *(K1 (c) note V/F (2026-12-07), CODE-1, a correction: on the shipped `--unpol-sf`, mstw, `cdks` and `--b1-ref-q2 0`; on `--unpol-sf toy` the sampler builds `li6-convolution` at 1.0 — the toy pair at band 1, toy with `--b1-unpol ct18nlo` at bands 1 and 2 — and the pre-flight refuses it; whether the pre-flight should give way to the sampler's own computed refusal is listed for the author in `phase_V_verification.md` §5)*.
 5. **This backend's top row stays outside the spin-1 domain** at x = 0.955
    (15 / 24 / 24 cells of the three windows at band 1 and at band 2, N1d):
    no rule asks it to be inside (the note sets none; `t5_b1_spin1_domain`
@@ -617,7 +617,7 @@ pixels) — all restored with `git checkout`, as RULES.md allows.
    column) is dropped on the run surface at every Q², Q₀² included (−0.5 %
    of b₁ at x = 0.871, −5.4 % at 0.955); `--b1-ref-q2 0` restores it. The
    remedy that keeps both, a deuteron F₁ with Fermi motion inside the
-   convolution, is the author's (the ruling of 2026-11-23 lists it).
+   convolution, is the author's (the ruling of 2026-11-23 lists it). *K1 (c) note V/F (2026-12-07), from the verification (the code skeptic's M3): the zero on z ≥ 1 is a step under the fixed 4001-point trapezoid — the S fold at n = 4001 against 64001 differs by −2.36e−4 at x = 0.955, Q² = 2.5, by −1.0e−4 (ct18nlo) / −2.2e−4 (toy) at Q² = 167.3, +1.4e−5 at x = 0.871 and about 1e−8 at 0.7 (the frozen column about 2e−8); recorded, the grid not changed (the ruling of 2026-11-23).*
 7. **Provenance in HepMC3**: a run at `--b1-ref-q2 0` and one at 2.5 that
    draw the same events write HepMC3 files that differ only in
    `GenCrossSection` (N2, N3) — the reading is in `meta` and the banner,

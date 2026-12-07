@@ -1728,7 +1728,7 @@ bool grid_sf_slot_empty(const PipelineConfig& cfg);
 /// `Pipeline` constructor calls it before `validate()`.
 void fill_grid_sf_backends(PipelineConfig& cfg);
 /// The toy structure functions NAMED: `PipelineConfig{}` with `unpol_sf =
-/// Toy` and `pol_sf = Toy` -- every shipped number before D7, bit for bit, and
+/// Toy` and `pol_sf = Toy` -- every shipped number before D7, bit for bit (K1 (2026-11-17) V/F (2026-12-07), PHYSICS-1: with `b1_reference_q2 = 0` only -- this config carries B1_REFERENCE_Q2 and ToyF2's F1 evolves, so K1 moves the toy pair's rank-2 numbers too, docs/open_items/run_2026-11-17/phase_P1_b1_ratio.md M9), and
 /// the path a core-only (LHAPDF-less) build runs.  Say so beside any number
 /// made with it.
 PipelineConfig toy_config();

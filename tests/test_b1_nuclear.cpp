@@ -42,7 +42,7 @@
 #include "lipolgen/cluster.hpp"
 #include "lipolgen/constants.hpp"
 #include "lipolgen/numerics.hpp"
-#include "lipolgen/pipeline.hpp"
+#include "sf_test_support.hpp"  // D7: pipeline.hpp and the toy_config() rule
 #include "lipolgen/sf.hpp"
 #include "lipolgen/spectator.hpp"
 #include "lipolgen/tagged.hpp"
@@ -1497,11 +1497,11 @@ TEST_CASE("b1_nuclear T6: the no-smearing limit IS b1_li6_from_deuteron") {
                   1e-12);
     }
   }
-  // ... and at P_D = P_D_LI6 the weight equals LI6_B1_RANK2_TRANSFER, which is
-  // the analytic bridge from this backend to the constant the default uses.
-  CHECK_CLOSE(1.0 - 0.9 * P_D_LI6, LI6_B1_RANK2_TRANSFER, 1e-4);
-  // The VMC P_D gives 0.98258 instead -- design 1.7's table.
-  CHECK_CLOSE(1.0 - 0.9 * VMC_P_D_LI6, 0.98258, 1e-4);
+  // ... and at P_D = P_D_LI6 the weight equals the Hulthen transfer (A1 (2026-11-03): the
+  // pre-A1 default); at VMC_P_D_LI6 it is the default since A1, 0.982576.
+  CHECK_CLOSE(1.0 - 0.9 * P_D_LI6, LI6_B1_RANK2_TRANSFER_HULTHEN, 1e-4);  // A1 (2026-11-03): the Hulthen value, named
+  CHECK_CLOSE(1.0 - 0.9 * VMC_P_D_LI6, LI6_B1_RANK2_TRANSFER, 1e-4);   // A1 (2026-11-03)
+  CHECK_CLOSE(1.0 - 0.9 * VMC_P_D_LI6, 0.98258, 1e-4);   // design 1.7's table
 }
 
 // ===================================================================== T7
@@ -1848,7 +1848,7 @@ TEST_CASE("b1_nuclear T15: the struck-alpha term is real") {
 // Regenerate with `python3 validation/dump_b1_default_li6.py` -- and only
 // when a default is deliberately changed.
 
-TEST_CASE("b1_nuclear T9: default_inclusive_kernel(LI6()) is unchanged") {
+TEST_CASE("b1_nuclear T9: default_inclusive_kernel at the pre-A1 constants, passed explicitly, is unchanged") {  // V-CODE-7 (2026-11-10): renamed; it read "default_inclusive_kernel(LI6()) is unchanged" before A1 (2026-11-03) passed the old values
   jsonmin::Value doc;
   const std::string path =
       std::string(LIPOLGEN_REFERENCE_DIR) + "/b1_default_li6.json";
@@ -1861,8 +1861,8 @@ TEST_CASE("b1_nuclear T9: default_inclusive_kernel(LI6()) is unchanged") {
   CHECK(doc["kernel"]["ion"].str() == "6Li");
   CHECK(doc["kernel"]["b1_model"].str() == "miller");
 
-  const auto kernel = default_inclusive_kernel(LI6());
-  REQUIRE(kernel);
+  const auto kernel = default_inclusive_kernel(li6_ion(LI6_CLUSTER_POLARIZATION_HULTHEN), B1Model::Miller, 1.0, 1.0, nullptr, nullptr, nullptr, RSource::Unset, LI6_B1_RANK2_TRANSFER_HULTHEN);
+  REQUIRE(kernel);   // A1 (2026-11-03): polligen's constants, passed explicitly above; the shipped default is 0.848 / 0.982576
   CHECK(kernel->ion().A == 6);
   CHECK(kernel->target_mass() == doc["kernel"]["target_mass"].boolean());
   CHECK(kernel->tensor_gamma() == doc["kernel"]["tensor_gamma"].boolean());
@@ -1914,7 +1914,7 @@ TEST_CASE("b1_nuclear T9: default_inclusive_kernel(LI6()) is unchanged") {
 
 TEST_CASE("b1_nuclear T11: b1_model channel and isotope legality") {
   auto base = [] {
-    PipelineConfig c;
+    PipelineConfig c = toy_config();  // D7: the toy NAMED (sf_test_support.hpp)
     c.channel = PipelineChannel::Inclusive;
     c.isotope = "6Li";
     c.n_events = 100;
@@ -1985,7 +1985,7 @@ TEST_CASE("b1_nuclear T11: b1_model channel and isotope legality") {
   }
   // ---- a caller-supplied kernel and a non-default b1_model contradict
   {
-    PipelineConfig c = base();
+    PipelineConfig c = base(); c.unpol_sf = UNPOL_SF_DEFAULT; c.pol_sf = POL_SF_DEFAULT;  // D7: a kernel sits beside the SHIPPED selectors
     c.kernel = default_inclusive_kernel(LI6());
     CHECK_NOTHROW(c.validate());              // ... with the DEFAULT model
     c.b1_model = B1Model::Cdks;
@@ -2092,7 +2092,7 @@ TEST_CASE("b1_nuclear T16: --b1-unpol reaches the kernel and the default "
   // ---- validate(): the provenance rules, and the guard that STAYS
   {
     auto base = [] {
-      PipelineConfig c;
+      PipelineConfig c = toy_config();  // D7: the toy NAMED (sf_test_support.hpp)
       c.channel = PipelineChannel::Inclusive;
       c.isotope = "6Li";
       c.n_events = 100;
@@ -2133,7 +2133,7 @@ TEST_CASE("b1_nuclear T16: --b1-unpol reaches the kernel and the default "
     // gate-passing configuration through -- the selector routes around the
     // need for it.
     {
-      PipelineConfig c = base();
+      PipelineConfig c = base(); c.unpol_sf = UNPOL_SF_DEFAULT; c.pol_sf = POL_SF_DEFAULT;  // D7: so the b1 guard, not the SF one, refuses
       c.kernel = default_inclusive_kernel(LI6());
       c.b1_unpol = B1UnpolSource::Custom;
       c.b1_unpol_sf = toy;
@@ -2415,7 +2415,7 @@ TEST_CASE("b1_nuclear T18: --r-source puts ONE R in numerator and denominator") 
 
   // (4) the provenance rule: refused where the hook is not installed.
   {
-    PipelineConfig c;
+    PipelineConfig c = toy_config();  // D7: the toy NAMED (sf_test_support.hpp)
     c.channel = PipelineChannel::Inclusive;
     c.isotope = "6Li";
     c.n_events = 100;
@@ -2430,4 +2430,175 @@ TEST_CASE("b1_nuclear T18: --r-source puts ONE R in numerator and denominator") 
       c.r_source = RSource::R1998;
     }
   }
+}
+
+// ===================================================================== T19
+// K1 (c) note (2026-11-19), as ruled by the K1 (c) note (2026-11-23) -- the
+// SUPERVISOR's rulings under the AUTHOR's decision K1
+// (docs/open_items/run_2026-11-17/DECISIONS.md; phase P3).  With
+// `Li6ConvolutionOptions::deuteron_b1_reference_q2` = Q0^2 > 0 the embedded
+// deuteron's column is folded as b1_d(z, Q0^2) F1_d(z, Q2)/F1_d(z, Q0^2), the
+// object's own F1_d, and zero where F1_d(z, Q0^2) <= 0 (all z >= 1).
+// Declared before any value was taken: OFF bit for bit today's folds; ON at
+// Q0^2 bit for bit the fold of the raw column cut to z < 1; ON away from Q0^2
+// the fold of an injected wrapper implementing the formula to 1e-12 relative;
+// the S and CG folds bit for bit a direct evaluation of the formula (the
+// within-call memo); the two alpha-d D-wave terms bit for bit unchanged.
+namespace {
+
+/// The raw CDKS column for z < 1 and 0 for z >= 1 (the ruling's column at Q0^2).
+struct CutBelowOne : TensorSF {
+  double b1(double z, double q2, double) const override {
+    return z < 1.0 ? cdks_b1_raw_per_nucleon()->b1(z, q2, 0.0) : 0.0;
+  }
+};
+
+/// The note's formula itself, on a reference object's own F1_d.
+struct K1Column : TensorSF {
+  const Li6ConvolutionB1* ref;
+  double q0;
+  K1Column(const Li6ConvolutionB1* r, double q) : ref(r), q0(q) {}
+  double b1(double z, double q2, double) const override {
+    const double f0 = ref->f1_deuteron(z, q0);
+    if (f0 <= 0.0) return 0.0;
+    return cdks_b1_raw_per_nucleon()->b1(z, q0, 0.0) * (ref->f1_deuteron(z, q2) / f0);
+  }
+};
+
+void check_k1_object(const Li6ConvolutionB1& off, const Li6ConvolutionB1& on,
+                     const Li6ConvolutionOptions& base, const char* tag) {
+  const double q0 = on.deuteron_b1_reference_q2();
+  const double xm = tables::kB1CdksQ2p5().x_max();
+  // the reference objects: option off, the column injected, the table's support
+  Li6ConvolutionOptions oc = base, of = base;
+  oc.deuteron_b1 = std::make_shared<const CutBelowOne>();
+  oc.deuteron_b1_x_max = xm;
+  of.deuteron_b1 = std::make_shared<const K1Column>(&on, q0);
+  of.deuteron_b1_x_max = xm;
+  const Li6ConvolutionB1 cut(oc), formula(of);
+  const LightConeDensities& d = on.densities();
+  for (double x : {0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.871, 0.9, 0.955}) {
+    for (double q2 : {q0, 1.054, 10.0, 100.0, 1000.0, 1897.0}) {
+      CAPTURE(tag); CAPTURE(x); CAPTURE(q2);
+      // OFF: today's folds of the raw column, bit for bit
+      const auto raw = [q2](double z) { return cdks_b1_raw_per_nucleon()->b1(z, q2, 0.0); };
+      CHECK(off.b1_embedded_s(x, q2, 0.0)
+            == 1.0 * (LI6_B1_PER_NUCLEON * base.w_embedded_s
+                      * d.convolve([&d](double y) { return d.f_s(y); }, raw, x, xm)));
+      CHECK(off.b1_cg_dwave(x, q2, 0.0)
+            == 1.0 * (LI6_B1_PER_NUCLEON * base.w_cg_dwave * 0.1
+                      * d.convolve([&d](double y) { return d.f_d(y); }, raw, x, xm)));
+      // ON: S and CG bit for bit a direct fold of the formula (the memo replays
+      // exactly what a direct evaluation gives)
+      const auto k1 = [&on, q0, q2](double z) {
+        const double f0 = on.f1_deuteron(z, q0);
+        if (f0 <= 0.0) return 0.0;
+        return cdks_b1_raw_per_nucleon()->b1(z, q0, 0.0) * (on.f1_deuteron(z, q2) / f0);
+      };
+      const double s = on.b1_embedded_s(x, q2, 0.0), cg = on.b1_cg_dwave(x, q2, 0.0);
+      CHECK(s == 1.0 * (LI6_B1_PER_NUCLEON * base.w_embedded_s
+                        * d.convolve([&d](double y) { return d.f_s(y); }, k1, x, xm)));
+      CHECK(cg == 1.0 * (LI6_B1_PER_NUCLEON * base.w_cg_dwave * 0.1
+                         * d.convolve([&d](double y) { return d.f_d(y); }, k1, x, xm)));
+      // ON: the injected wrapper of the formula, 1e-12 relative (declared)
+      CHECK_CLOSE(s, formula.b1_embedded_s(x, q2, 0.0), 1e-12);
+      CHECK_CLOSE(cg, formula.b1_cg_dwave(x, q2, 0.0), 1e-12);
+      CHECK_CLOSE(on.b1_cg_dwave_p2_remainder(x, q2, 0.0),
+                  formula.b1_cg_dwave_p2_remainder(x, q2, 0.0), 1e-12);   // scaled alike
+      CHECK_CLOSE(on.b1_cg_dwave_p4_remainder(x, q2, 0.0),
+                  formula.b1_cg_dwave_p4_remainder(x, q2, 0.0), 1e-12);
+      // ON at Q0^2: bit for bit the raw column cut to z < 1
+      if (q2 == q0) {
+        CHECK(s == cut.b1_embedded_s(x, q2, 0.0));
+        CHECK(cg == cut.b1_cg_dwave(x, q2, 0.0));
+        CHECK(on.b1_cg_dwave_p2_remainder(x, q2, 0.0) == cut.b1_cg_dwave_p2_remainder(x, q2, 0.0));
+        CHECK(on.b1_cg_dwave_p4_remainder(x, q2, 0.0) == cut.b1_cg_dwave_p4_remainder(x, q2, 0.0));
+      }
+      // the two alpha-d D-wave terms: bit for bit unchanged
+      CHECK(on.b1_alpha_d_dwave_d(x, q2, 0.0) == off.b1_alpha_d_dwave_d(x, q2, 0.0));
+      CHECK(on.b1_alpha_d_dwave_alpha(x, q2, 0.0) == off.b1_alpha_d_dwave_alpha(x, q2, 0.0));
+      CHECK(on.b1_alpha_d_sd(x, q2, 0.0) == off.b1_alpha_d_sd(x, q2, 0.0));
+      CHECK(on.b1_alpha_d_dd(x, q2, 0.0) == off.b1_alpha_d_dd(x, q2, 0.0));
+      // the total is the four terms, finite
+      const double b = on.b1(x, q2, 0.0);
+      CHECK(std::isfinite(b));
+      CHECK_CLOSE(b, s + cg + on.b1_alpha_d_dwave_d(x, q2, 0.0)
+                         + on.b1_alpha_d_dwave_alpha(x, q2, 0.0), 1e-12);
+    }
+  }
+}
+
+}  // namespace
+
+TEST_CASE("b1_nuclear T19: K1 (c) note (2026-11-19, ruled 2026-11-23) -- the embedded column read as b1/F1 at Q0^2") {
+  REQUIRE(have(kLi6Momentum));
+  // the option, off by default: a class-level object is today's
+  CHECK(Li6ConvolutionOptions().deuteron_b1_reference_q2 == 0.0);
+  CHECK(li6().deuteron_b1_reference_q2() == 0.0);
+  // the default column ignores Q2 (so "evaluated at Q0^2" is the note verbatim)
+  for (double z : {0.1, 0.5, 0.9, 1.2})
+    CHECK(cdks_b1_raw_per_nucleon()->b1(z, 2.5, 0.0) == cdks_b1_raw_per_nucleon()->b1(z, 1897.0, 0.0));
+  // and the object's own F1_d is exactly zero on z >= 1 at every Q2
+  for (double q2 : {1.054, 2.5, 100.0, 1897.0}) {
+    CHECK(li6().f1_deuteron(1.0, q2) == 0.0);
+    CHECK(li6().f1_deuteron(1.3, q2) == 0.0);
+  }
+
+  Li6ConvolutionOptions on_o;
+  on_o.deuteron_b1_reference_q2 = B1_REFERENCE_Q2;
+  const Li6ConvolutionB1 on(on_o);
+  CHECK(on.deuteron_b1_reference_q2() == B1_REFERENCE_Q2);
+  CHECK(on.deuteron_b1() == li6().deuteron_b1());     // the accessor is the column, unscaled
+  check_k1_object(li6(), on, Li6ConvolutionOptions(), "ToyF2");
+
+  // the constructor's refusals
+  for (const double bad : {-1.0, std::nan(""), HUGE_VAL}) {
+    Li6ConvolutionOptions ob;
+    ob.deuteron_b1_reference_q2 = bad;
+    CHECK_THROWS_WITH_AS(Li6ConvolutionB1{ob}, doctest::Contains("must be finite and >= 0"), std::runtime_error);
+  }
+  // banded() keeps the option
+  const auto b2 = on.banded(2.0);
+  const auto* b2c = dynamic_cast<const Li6ConvolutionB1*>(b2.get());
+  REQUIRE(b2c != nullptr);
+  CHECK(b2c->deuteron_b1_reference_q2() == B1_REFERENCE_Q2);
+  for (double x : {0.3, 0.871, 0.955})
+    for (double q2 : {2.5, 100.0})
+      CHECK(b2->b1(x, q2, 0.0) == 2.0 * on.b1(x, q2, 0.0));
+
+  // the factory: the value goes to the object, the kernel option stays 0
+  {
+    const auto k = default_inclusive_kernel(LI6(), B1Model::Li6Convolution, 1.0, 1.0, nullptr, nullptr, nullptr,
+                                            RSource::Unset, LI6_B1_RANK2_TRANSFER, B1_REFERENCE_Q2);
+    CHECK(k->b1_reference_q2() == 0.0);
+    const auto k0 = default_inclusive_kernel(LI6(), B1Model::Li6Convolution);
+    for (double x : {0.3, 0.7, 0.955})
+      for (double q2 : {2.5, 100.0}) {
+        CAPTURE(x); CAPTURE(q2);
+        const SFTables t = k->tables(x, q2), t0 = k0->tables(x, q2);
+        CHECK(t.b1 == on.b1(x, q2, t.f1));                 // one reading, once
+        CHECK(t0.b1 == li6().b1(x, q2, t0.f1));            // the factory's default: frozen
+        CHECK(t.f1 == t0.f1);
+      }
+    CHECK_THROWS_AS(default_inclusive_kernel(LI6(), B1Model::Li6Convolution, 1.0, 1.0, nullptr, nullptr, nullptr,
+                                             RSource::Unset, LI6_B1_RANK2_TRANSFER, -1.0), std::runtime_error);
+  }
+
+#ifdef LIPOLGEN_HAVE_LHAPDF
+  // the CT18NLO-fed object (the run surface's --b1-unpol ct18nlo), and
+  // finiteness at the lowest default-window cell and the top of the window
+  lhapdf_quiet();
+  Li6ConvolutionOptions ct_off;
+  ct_off.unpol = make_lhapdf_unpol_sf(UnpolSfSource::Ct18Nlo);
+  Li6ConvolutionOptions ct_on = ct_off;
+  ct_on.deuteron_b1_reference_q2 = B1_REFERENCE_Q2;
+  const Li6ConvolutionB1 coff(ct_off), con(ct_on);
+  check_k1_object(coff, con, ct_off, "CT18NLO");
+  for (double x : {0.871, 0.955})
+    for (double q2 : {1.054, 52.4, 1897.0}) {
+      CAPTURE(x); CAPTURE(q2);
+      CHECK(std::isfinite(con.b1(x, q2, 0.0)));
+      CHECK(std::isfinite(on.b1(x, q2, 0.0)));
+    }
+#endif
 }

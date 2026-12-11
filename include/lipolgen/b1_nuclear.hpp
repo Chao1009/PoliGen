@@ -25,12 +25,12 @@
 ///
 /// FOUR CONDITIONS, none of them optional reading.  (1) THE LIFT IS ABOUT A
 /// CONFIGURATION, NOT ABOUT A BUILD.  The gate passes for the MSTW2008 LO
-/// nucleon input at CDKS Eq. (21)'s delta-function; the SHIPPED DEFAULT
+/// nucleon input at CDKS Eq. (21)'s delta-function; `--b1-unpol`'s DEFAULT
 /// unpolarised backend, `ToyF2`, gives 0.440 on the same clause -- OUTSIDE
 /// the [0.5, 2] acceptance window.  So: quote numbers made with the
 /// unpolarised-backend selector set to `mstw` (`PipelineConfig::b1_unpol`,
 /// CLI `--b1-unpol mstw`, which reaches `Li6ConvolutionOptions::unpol`
-/// through `default_inclusive_kernel`); the default toy backend is outside
+/// through `default_inclusive_kernel`); the toy backend (its default) is outside
 /// the gate's acceptance window and ITS NUMBERS ARE NOT COVERED BY THE LIFT.
 /// The two are not a rescaling of each other: on the shipped observable
 /// `Li6ConvolutionB1::b1(x, 2.5)` mstw/toy is 1.848 / 1.276 / 0.817 at
@@ -571,7 +571,7 @@ struct Li6ConvolutionOptions {
 
   /// Quadrature.  `norm_target` / `renormalize` are overwritten from the two
   /// fields above.
-  LightConeDensities::Options quad;
+  LightConeDensities::Options quad;  double deuteron_b1_reference_q2 = 0.0;  ///< K1 (c) note (2026-11-19, ruled 2026-11-23; DECISIONS.md of run 2026-11-17, the supervisor's rulings under the author's K1): Q0^2 [GeV2] at which the embedded deuteron's column (`deuteron_b1`, by default the digitized CDKS Q2 = 2.5 curve) is read as the ratio b1/F1 UNDER THE INTEGRAL: at the folded argument z the embedded-S and CG terms (and the two CG remainders) fold b1_d(z, Q0^2) * [F1_d(z, Q2) / F1_d(z, Q0^2)], this object's OWN per-nucleon F1_d (`f1_deuteron`, CDKS Eq. (22) on `unpol`) at both scales, the bracket computed first; ZERO where F1_d(z, Q0^2) <= 0, i.e. on all z >= 1, where this F1_d has no support -- so even at Q2 = Q0^2 the strip 1 <= z <= 1.59 of the column is dropped (-5.1e-3 of the total b1 at x = 0.871, -5.4e-2 at 0.955, -1.3e-6 at 0.7 and below 5e-8 for x <= 0.5: phase P3's table N1b, the K1 (c) note of 2026-12-07).  The two alpha-d D-wave terms already fold F1 at the running Q2 and are untouched.  It does NOT make this backend's b1/F1 independent of Q2 (the folded F1_d and a kernel's F1 at x differ).  0 (the default) = the frozen column, bit for bit the object before the note: the class level, the factories at their defaults and the reference tables; the run surface hands `--b1-ref-q2` here (`default_inclusive_kernel`'s `b1_reference_q2` on the Li6Convolution branch).  Negative or non-finite: the constructor throws
 };
 
 /// b1 of 6Li per nucleon, four-term alpha-d convolution.  OPT-IN; the library
@@ -625,7 +625,7 @@ class Li6ConvolutionB1 : public TensorSF {
   double f1_deuteron(double x, double q2) const;
   double f1_alpha(double x, double q2) const;
   /// The deuteron b1 camp this instance convolves.
-  const std::shared_ptr<const TensorSF>& deuteron_b1() const;
+  const std::shared_ptr<const TensorSF>& deuteron_b1() const;  double deuteron_b1_reference_q2() const;  ///< `deuteron_b1()` is the column itself (unscaled, whatever the option); the accessor is `Li6ConvolutionOptions::deuteron_b1_reference_q2` -- K1 (c) note (2026-11-19, ruled 2026-11-23)
   /// int b1 dx over [lo, hi] -- the Close-Kumano number, REPORTED not
   /// enforced, exactly like `close_kumano_integral`.
   double close_kumano_integral(double lo = 0.01, double hi = 1.2,
@@ -635,7 +635,7 @@ class Li6ConvolutionB1 : public TensorSF {
   struct Terms { double s, dd_d, dd_a, cg; };
   Terms terms(double x, double q2) const;
   const LightConeDensities& dens_d(double x, double q2) const;
-  const LightConeDensities& dens_a(double x, double q2) const;
+  const LightConeDensities& dens_a(double x, double q2) const;  double b1_d_folded(double z, double q2) const;  ///< the column every fold of `b1_d_` reads: b1_d_(z, q2) with the option off, else the K1 (c) note's scaled column (2026-11-19, ruled 2026-11-23)
 
   Li6ConvolutionOptions opt_;
   ClusterPartialWave w0_, w2_;

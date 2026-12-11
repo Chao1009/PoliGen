@@ -2,7 +2,7 @@
 """The 6Li b1 tables as a BAND over --b1-unpol x --unpol-sf.
 
 `run_2026-09-02/phase_D_numbers.md` published the four-term 6Li convolution
-tables on the DEFAULT `ToyF2` unpolarised input, and
+tables on the `ToyF2` unpolarised input (the default then), and
 `docs/OPEN_ITEMS_SOLUTIONS.md` sec. 10 has said since 2026-09-03 that they
 "must be REGENERATED under --b1-unpol mstw before they are quoted as
 physics".  They were regenerated on 2026-09-06 as the band over BOTH
@@ -28,7 +28,7 @@ WHAT THIS FILE GATES:
       (scale 2 == 2 x scale 1 as doubles), and 0 is exactly 0.
 
 NOTHING HERE IS A DEFAULT.  `Li6ConvolutionOptions.unpol = None` is the
-shipped default and resolves to `ToyF2`; every non-`toy` row is opt-in and
+class-level null and resolves to `ToyF2` (D7: not the run's default); every non-`toy` row is opt-in and
 skips loudly in a build without the matching optional tier, exactly as the
 A = 2 gate's own MSTW rows do.
 
@@ -182,7 +182,7 @@ def test_unpol_sf_axis_is_flat_on_b1(b1_unpol):
         assert [k.tables(x, Q2).b1 for x in XS] == ref_b1
         # ... while the kernel's own F1 DOES move, which is the other half.
         assert k.tables(0.10, Q2).f1 != ref.tables(0.10, Q2).f1
-    direct = model(b1_unpol)
+    direct = model(b1_unpol, deuteron_b1_reference_q2=lg.B1_REFERENCE_Q2)  # K1 (c) note (2026-11-19, ruled 2026-11-23): re-taken -- the run surface hands --b1-ref-q2 (default 2.5) to the object (was model(b1_unpol), the frozen column)
     assert ref_b1 == [direct.b1(x, Q2, 0.0) for x in XS]
 
 

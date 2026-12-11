@@ -210,3 +210,17 @@ run surface by its own rule; the example program; `price_defaults.png`;
 Miller's normalisation; b₁(⁶Li) beyond α–d), and so do the reversible
 rulings of its item 3 (i) and (iii). The documents' numbers that L1 and L2
 move are re-taken with dated clauses on their lines.*
+
+## Dated notes
+
+**L1 (e) note (2026-12-11) — the independent convolution reads the same
+grid values.** *The supervisor's, written before phase P1 starts and before
+any number is taken. (e) (i) names "the LHAPDF Python binding"; it is not
+installed in the dependency prefix (checked 2026-12-11), and the `parton`
+package that is installed interpolates the grids with its own scheme, so a
+convolution on it could not agree to 1e−6 for a reason that has nothing to
+do with the formulas. The Python convolution therefore reads the per-flavour
+x f(x, Q²) and α_s(Q²) of the C++ grid object, exposed to Python for the
+purpose, and is independent in what is being checked — the coefficient
+functions, the plus prescriptions, the flavour sums and the quadrature,
+written separately from the C++. The tolerance of (e) (i) is unchanged.*
